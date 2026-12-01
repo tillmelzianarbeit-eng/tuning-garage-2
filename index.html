@@ -33,6 +33,13 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .tbx svg{width:clamp(40px,6vw,58px);height:auto;display:block}
 .tbx span{font:7px 'Press Start 2P',monospace;color:var(--yel)}
 .tbx:active{transform:translateY(2px)}
+.rmenu{position:absolute;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.72);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.rmenu[hidden]{display:none}
+.rbox{background:var(--panel);border:3px solid #0d0a10;box-shadow:inset 0 0 0 2px var(--line);padding:12px;width:min(420px,100%);max-height:100%;overflow:auto;display:grid;gap:8px;font-family:VT323,monospace;color:var(--txt)}
+.rbox h2{margin:0;font:14px 'Press Start 2P',monospace;color:var(--yel)}
+.rbtn{display:grid;gap:3px;text-align:left;min-height:52px;padding:8px 10px;background:var(--panel2);border:2px solid var(--line);color:var(--txt);cursor:pointer}.rbtn b{font:11px 'Press Start 2P',monospace}.rbtn span{font-size:18px;color:var(--dim)}.rbtn.race{border-color:var(--acc2)}
+.rdiff{display:flex;gap:6px}.rdiff button{flex:1;min-height:44px;background:var(--panel2);border:2px solid var(--line);color:var(--txt);font:9px 'Press Start 2P',monospace;cursor:pointer}.rdiff button.on{border-color:var(--yel);color:var(--yel)}
+.rcancel{min-height:44px;background:none;border:0;color:var(--dim);font:18px VT323,monospace;text-decoration:underline;cursor:pointer}
+.rbtn:focus-visible,.rdiff button:focus-visible,.rcancel:focus-visible{outline:3px solid var(--yel)}
 .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}.fade.on{opacity:1}
 #game.on-track #btnTools{display:none}
 .tbx.trk span{color:var(--acc2)}
@@ -190,6 +197,7 @@ body.noscroll{overflow:hidden}
     <div class="mbody"><nav class="tabs" id="tabs"></nav><section class="opts" id="opts"></section></div>
   </aside>
   <div id="fade" class="fade"></div>
+  <div id="rmenu" class="rmenu" hidden><div class="rbox"><h2>RENNSTRECKE</h2><button class="rbtn" id="rmFree"><b>FREIE FAHRT</b><span>Runden drehen und Zeiten jagen</span></button><button class="rbtn race" id="rmRace"><b>RENNEN GEGEN BOT</b><span>1 gegen 1 über 400 m mit Startampel – erst bei Grün losfahren!</span></button><div class="rdiff" id="rmDiff" role="group" aria-label="Schwierigkeit"><button data-d="0">LEICHT</button><button data-d="1" class="on">MITTEL</button><button data-d="2">SCHWER</button></div><button class="rcancel" id="rmCancel">Abbrechen</button></div></div>
   <div id="splash" class="splash">
     <h1>PIXEL TUNING<br>GARAGE</h1>
     <p>TIPPEN ZUM STARTEN</p>
@@ -1351,9 +1359,9 @@ function draw(tm) {
 let last = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-  updateEngine(dt); updateAudio();
+  updateEngine(dt); raceHold(); updateAudio();
   if ((dirty || wheelV > 0) && !MODELS[S.model].pending) { renderCar(); dirty = false; }
-  const px = updateTrack(dt); updateParticles(dt, px); draw(now);
+  const px = updateTrack(dt); raceStep(dt); updateParticles(dt, px); draw(now);
   requestAnimationFrame(frame);
 }
 
@@ -1479,7 +1487,7 @@ function initUI() {
   $('#opts').addEventListener('change', e => { if (e.target.type === 'color') renderOpts(); if (e.target.id === 'fileIn' && e.target.files[0]) { openEditor(e.target.files[0]); e.target.value = ''; } });
   $('#opts').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (!d) return; const id = d.dataset.del; if (delArm !== id) { delArm = id; renderOpts(); return; } delArm = null; deleteCustom(id); });
   $('#btnTools').addEventListener('click', () => openMenu(true));
-  $('#btnTrack').addEventListener('click', () => setMode(MODE === 'track' ? 'garage' : 'track'));
+  $('#btnTrack').addEventListener('click', () => trackButton());
   $('#btnDrift').addEventListener('click', () => { location.href = 'drift.html'; });
   $('#menuClose').addEventListener('click', () => openMenu(false));
   $('#btnStart').addEventListener('click', toggleEngine);
@@ -1502,7 +1510,8 @@ function initUI() {
     else if (e.code === 'ArrowDown') { e.preventDefault(); if (S.schaltung === 'manuell') shiftTo(DRV.gear - 1); }
     else if (e.code === 'KeyN') { ensureOn(); nosHeld = true; gasHeld = true; keyCls('#btnNos', true); }
     else if (e.code === 'KeyE') toggleEngine();
-    else if (e.code === 'KeyR') setMode(MODE === 'track' ? 'garage' : 'track');
+    else if (e.code === 'KeyR') trackButton();
+    else if (e.code === 'Enter' && RACE.on && RACE.phase === 'done' && MODE === 'track') startRace(RACE.diff);
     else if (e.code === 'KeyT' && MODE === 'garage') openMenu(!$('#game').classList.contains('menu-open'));
     else if (e.code === 'Escape') openMenu(false);
   });
@@ -1516,6 +1525,12 @@ function initUI() {
     cv.addEventListener('pointermove', e => { if (px === null || used) return; const dx = e.clientX - px; if (Math.abs(dx) > Math.max(30, cv.clientWidth * .05)) { used = true; rotateView(dx < 0 ? 1 : -1); } });
     const end = () => { px = null; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); }
   window.addEventListener('keydown', e => { if (typing(e) || e.target.type === 'range' || MODE !== 'garage') return; if (e.code === 'ArrowLeft') { e.preventDefault(); rotateView(-1); } else if (e.code === 'ArrowRight') { e.preventDefault(); rotateView(1); } });
+  { let rDiff = 1;
+    $('#rmDiff').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; rDiff = +b.dataset.d; [...$('#rmDiff').children].forEach(x => x.classList.toggle('on', x === b)); });
+    $('#rmCancel').addEventListener('click', () => { $('#rmenu').hidden = true; });
+    $('#rmFree').addEventListener('click', () => { $('#rmenu').hidden = true; RACE.on = false; setMode('track'); });
+    $('#rmRace').addEventListener('click', () => { $('#rmenu').hidden = true; setMode('track'); setTimeout(() => startRace(rDiff), 300); });
+    cv.addEventListener('click', () => { if (MODE === 'track' && RACE.on && RACE.phase === 'done') startRace(RACE.diff); }); }
   window.addEventListener('blur', () => { gasHeld = false; nosHeld = false; brakeHeld = false; });
   window.addEventListener('resize', setWorld);
   updateGearUI();
@@ -1595,6 +1610,7 @@ function buildTrack() {
   TRK.tiles = T; TRK.tilesW = W;
 }
 
+function trackButton() { if (MODE === 'track') { RACE.on = false; setMode('garage'); } else { $('#rmenu').hidden = false; $('#rmRace').focus(); } }
 function setMode(m) {
   if (m === MODE) return;
   const f = $('#fade'); f.classList.add('on');
@@ -1623,9 +1639,100 @@ function updateTrack(dt) {
   TRK.bounce = DRV.v > 40 && Math.random() < dt * (DRV.v / 20) ? 1 : (Math.random() < dt * 20 ? 0 : TRK.bounce);
   return px;
 }
+function drawRaceHud() {
+  const o = RACE.bot, f = v => v === null ? '--' : v.toFixed(2).replace('.', ',') + ' S', mid = W >> 1;
+  const PW = 150, X = mid - (PW >> 1); ctx.fillStyle = 'rgba(10,8,14,.84)'; ctx.fillRect(X, 5, PW, 26); ctx.fillStyle = '#3a3148'; ctx.fillRect(X, 5, PW, 1); ctx.fillRect(X, 30, PW, 1);
+  const d = Math.min(400, Math.max(0, Math.round(TRK.dist))) + ' / 400 M'; ptext(ctx, d, X + 5, 9, 1, '#36e0d0');
+  const tt = RACE.phase === 'count' ? '0,00 S' : f(RACE.pFin ?? RACE.goT); ptext(ctx, tt, X + PW - 5 - ptw(tt, 1), 9, 1, '#f1e9da');
+  if (RACE.phase !== 'count') { const lead = TRK.dist >= o.d || (RACE.pFin !== null && (o.fin === null || RACE.pFin < o.fin)), t = (lead ? '1.' : '2.') + ' PLATZ'; ptext(ctx, t, X + 5, 20, 1, lead ? '#3fff7a' : '#ff6a5e'); }
+  else ptext(ctx, 'GEGNER: ' + MODELS[o.id].name.toUpperCase(), X + 5, 20, 1, '#9b8fa8');
+  if (RACE.phase === 'count' || RACE.goT < 1.2) {
+    const bw = 4 * 16 + 8, bx = mid - (bw >> 1), by = 40; ctx.fillStyle = '#141518'; ctx.fillRect(bx, by, bw, 22); ctx.fillStyle = '#2a2c31'; ctx.fillRect(bx, by, bw, 1);
+    const reds = RACE.phase === 'count' ? Math.max(0, Math.min(3, Math.floor(RACE.t / .8))) : 0, green = RACE.phase !== 'count';
+    for (let i = 0; i < 4; i++) { const on = i < 3 ? reds > i && !green : green; pcirc(ctx, bx + 12 + i * 16, by + 11, 6, '#0b0b0d'); pcirc(ctx, bx + 12 + i * 16, by + 11, 5, i < 3 ? (on ? '#ff2a2a' : '#3a1012') : (on ? '#3cff5a' : '#10301a')); }
+    const t = RACE.phase === 'count' ? 'WARTEN AUF GRUEN' : 'LOS!'; ptext(ctx, t, mid - (ptw(t, 2) >> 1), 68, 2, RACE.phase === 'count' ? '#ffcc3d' : '#3fff7a');
+  }
+  if (RACE.msgT > 0) ptext(ctx, 'FRUEHSTART!', mid - (ptw('FRUEHSTART!', 3) >> 1), 84, 3, '#ff4f6d');
+  if (RACE.phase === 'done') {
+    const win = o.fin === null || RACE.pFin < o.fin, w = 220, x = mid - (w >> 1), y = 40;
+    ctx.fillStyle = 'rgba(10,8,14,.92)'; ctx.fillRect(x, y, w, 92); ctx.fillStyle = win ? '#3fff7a' : '#ff4f6d'; ctx.fillRect(x, y, w, 2);
+    const h = win ? 'GEWONNEN!' : 'VERLOREN'; ptext(ctx, h, mid - (ptw(h, 3) >> 1), y + 8, 3, win ? '#3fff7a' : '#ff6a5e');
+    ptext(ctx, 'DU          ' + f(RACE.pFin), x + 12, y + 32, 1, '#f1e9da'); ptext(ctx, 'GEGNER      ' + (o.fin === null ? 'NOCH UNTERWEGS' : f(o.fin)), x + 12, y + 43, 1, '#f1e9da');
+    ptext(ctx, 'REAKTION    ' + f(RACE.react), x + 12, y + 54, 1, '#f1e9da'); ptext(ctx, 'GEGNER-AUTO ' + MODELS[o.id].name.toUpperCase(), x + 12, y + 65, 1, '#9b8fa8');
+    ptext(ctx, 'TIPPEN / ENTER = REVANCHE', mid - (ptw('TIPPEN / ENTER = REVANCHE', 1) >> 1), y + 80, 1, '#ffcc3d');
+  }
+}
 const fmtLap = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
 function layer(img, factor, y) { const w = img.width, off = ((Math.round(TRK.scroll * factor) % w) + w) % w; for (let x = -off; x < W; x += w) ctx.drawImage(img, x, y); }
 
+// ================= RENNEN 1 GEGEN 1 (Bot, 400 m mit Startampel) =================
+const RACE = { on: false, phase: 'off', t: 0, greenAt: 0, goT: 0, react: null, msgT: 0, diff: 1, pFin: null, bot: null };
+const RDIFF = [{ f: .86, r: .5 }, { f: .98, r: .32 }, { f: 1.1, r: .2 }];
+const botC = mk(W, H), botX = botC.getContext('2d');
+const withS = (b, fn) => { const sv = S; S = b; try { return fn(); } finally { S = sv; } };
+function startRace(diff) {
+  RACE.on = true; RACE.diff = diff; RACE.phase = 'count'; RACE.t = -.6; RACE.greenAt = 2.9 + Math.random(); RACE.goT = 0; RACE.react = null; RACE.msgT = 0; RACE.pFin = null;
+  Object.assign(TRK, { scroll: 0, dist: 0, lap: 1, lapStart: TRK.t, showT: 0, top: 0, acc: 0 }); DRV.v = 0; DRV.gear = S.schaltung === 'manuell' ? 1 : 0; DRV.shiftT = 0; PARTS.length = 0;
+  if (!ENG.on) toggleEngine();
+  const ids = Object.keys(MODELS).filter(k => k !== S.model && !MODELS[k].custom && !MODELS[k].pending), id = ids[Math.floor(Math.random() * ids.length)];
+  const bb = defaults(id), pick = (k) => { const g = CATS.flatMap(c => c.groups).find(g => g.key === k); return g && g.opts ? g.opts[Math.floor(Math.random() * g.opts.length)][0] : bb[k]; };
+  bb.farbe = PAINTS[Math.floor(Math.random() * PAINTS.length)][0]; bb.felge = pick('felge'); bb.zoll = MODELS[id].rimBase + Math.floor(Math.random() * 3); bb.nummer = String(1 + Math.floor(Math.random() * 98));
+  const bs = withS(bb, () => calc()), D = withS(bb, () => drive(bs)), pf = (STATS.ps / STATS.kg) / (bs.ps / bs.kg) * RDIFF[diff].f;
+  RACE.bot = { id, build: bb, D, pf, v: 0, d: 0, gear: 1, shiftT: 0, ang: 0, fin: null, react: RDIFF[diff].r * (.8 + Math.random() * .4) };
+}
+function raceStep(dt) {
+  if (!RACE.on || MODE !== 'track') return;
+  if (RACE.msgT > 0) RACE.msgT -= dt;
+  if (RACE.phase === 'count') {
+    RACE.t += dt;
+    if (gasHeld && RACE.t > .2) { RACE.msgT = 1.8; RACE.t = -1.6; RACE.greenAt = 2.9 + Math.random(); } // Frühstart: Ampel beginnt neu
+    if (RACE.t >= RACE.greenAt) { RACE.phase = 'go'; RACE.goT = 0; TRK.lapStart = TRK.t; }
+    return;
+  }
+  RACE.goT += dt; if (RACE.react === null && gasHeld) RACE.react = RACE.goT;
+  const o = RACE.bot, D = o.D;
+  if (RACE.goT >= o.react) {
+    if (o.shiftT > 0) { o.shiftT -= dt; if (o.shiftT <= 0) o.gear++; }
+    let F = 0; const vms = o.v / 3.6;
+    if (o.shiftT <= 0) { const rW = o.v / D.sp[o.gear] * D.red; if (rW > D.red - 220 && o.gear < D.n) o.shiftT = D.shift; else F = wheelForce(Object.assign({}, D, { Pm: D.Pm * o.pf }), Math.max(rW, D.red * .55), 1, vms, 0)[0]; }
+    o.v = Math.max(0, o.v + (F - D.k * vms * vms - D.roll) / D.m * 3.6 * dt); o.d += o.v / 3.6 * dt; o.ang += o.v / 3.6 / .3 * dt;
+  }
+  if (RACE.pFin === null && TRK.dist >= 400) { RACE.pFin = RACE.goT; RACE.phase = 'done'; }
+  if (o.fin === null && o.d >= 400) o.fin = RACE.goT;
+}
+function raceHold() { if (RACE.on && MODE === 'track' && RACE.phase === 'count') DRV.v = 0; }
+function renderBot() {
+  const o = RACE.bot, sv = { wa: wheelA }; wheelA = o.ang;
+  withS(o.build, () => renderSide()); botX.clearRect(0, 0, W, H); botX.drawImage(car, 0, 0);
+  wheelA = sv.wa; renderCar();
+}
+function drawBot() {
+  if (!RACE.on || !RACE.bot) return; const o = RACE.bot, M = MODELS[o.id], sc = .68, gy = 211;
+  const bx = Math.round((o.d - TRK.dist) * PXM) + TRK.carX - Math.round(W / 2); if (bx < -W || bx > W) return;
+  renderBot();
+  const cx = W / 2;
+  ctx.save(); ctx.translate(bx, 0); ctx.translate(cx, gy); ctx.scale(sc, sc); ctx.translate(-cx, -GY);
+  ctx.globalAlpha = .4; pxEllipse(ctx, cx, GY, M.L / 2 + 6, 3, '#0a080c'); ctx.globalAlpha = 1; ctx.drawImage(botC, 0, 0); ctx.restore();
+}
+function raceLamp(i, n) { const reds = RACE.phase === 'count' ? Math.max(0, Math.min(n, Math.floor(RACE.t / .8 * n / 3))) : 0; return RACE.phase !== 'count' ? '#3fff7a' : (i < reds ? '#ff3030' : '#3a1012'); }
+function drawRaceRoad(blur) {
+  const sc = TRK.scroll, ko = ((sc % 32) + 32) % 32;
+  ctx.fillStyle = '#3f8f3f'; ctx.fillRect(0, 172, W, 6);
+  for (let x = -ko, i = 0; x < W; x += 16, i++) { ctx.fillStyle = i % 2 ? '#f1f1f1' : '#d62828'; ctx.fillRect(x, 178, 16, 5); }
+  ctx.fillStyle = '#f1f1f1'; ctx.fillRect(0, 184, W, 1); ctx.fillStyle = '#44474e'; ctx.fillRect(0, 185, W, 71);
+  ctx.fillStyle = '#3c3f45'; ctx.fillRect(0, 200, W, 7); ctx.fillRect(0, 234, W, 7);
+  const R = rng(21), ro = ((sc % 256) + 256) % 256; for (let i = 0; i < 520; i++) { ctx.fillStyle = R() < .5 ? '#3a3d43' : '#50535a'; ctx.fillRect(Math.round(R() * (W + 256) - ro), 185 + (R() * 71 | 0), 1, 1); }
+  const lo = ((sc % 48) + 48) % 48, dl = Math.round(Math.min(40, 18 + DRV.v * .1)); ctx.fillStyle = '#e9e9e4'; for (let x = -lo; x < W; x += 48) ctx.fillRect(x, 216, dl, 2);
+  ctx.fillStyle = '#f1f1f1'; ctx.fillRect(0, 256, W, 1);
+  for (let x = -ko, i = 0; x < W; x += 16, i++) { ctx.fillStyle = i % 2 ? '#d62828' : '#f1f1f1'; ctx.fillRect(x, 257, 16, 5); }
+  ctx.fillStyle = '#3f8f3f'; ctx.fillRect(0, 262, W, 8);
+}
+function drawSpeedFx(tm, roadTop, roadBot, kerbs) {
+  const kmh = DRV.v, blur = Math.max(0, Math.min(1, (kmh - 60) / 200)); if (blur <= 0) return;
+  ctx.fillStyle = `rgba(236,150,150,${(blur * .8).toFixed(2)})`; for (const y of kerbs) ctx.fillRect(0, y, W, 5);
+  const R = rng(Math.floor(TRK.scroll / 5)); ctx.fillStyle = `rgba(30,32,36,${(blur * .45).toFixed(2)})`;
+  for (let i = 0; i < Math.round(blur * 22); i++) ctx.fillRect(R() * W | 0, roadTop + (R() * (roadBot - roadTop) | 0), 20 + (R() * 60 * blur | 0), 1);
+}
 function drawTrack(tm) {
   const T = TRK.tiles; if (!T || TRK.tilesW !== W) buildTrack();
   const T2 = TRK.tiles;
@@ -1633,8 +1740,8 @@ function drawTrack(tm) {
   layer(T2.clouds, .03, 6);
   layer(T2.hills, .1, 92);
   layer(T2.stand[Math.floor(tm / 260) % 2], .35, 62);
-  layer(T2.fence, .8, 148);
-  layer(T2.road, 1, 196);
+  if (RACE.on) { layer(T2.fence, .8, 124); drawRaceRoad(); drawSpeedFx(tm, 185, 256, [178, 257]); }
+  else { layer(T2.fence, .8, 148); layer(T2.road, 1, 196); drawSpeedFx(tm, 207, 252, [200, 253]); }
   // Objekte auf Streckenhöhe
   TRK.carX = Math.round(W * .5 + Math.max(-22, Math.min(22, TRK.acc * .8)));
   const sx = wm => Math.round(wm * PXM - TRK.scroll + TRK.carX);
@@ -1642,10 +1749,10 @@ function drawTrack(tm) {
   for (let k = k0; k <= k1; k++) {
     const x = sx(k * LAP);
     if (x > -120 && x < W + 120) {
-      for (let y = 207; y < 252; y += 3) for (let c = 0; c < 2; c++) { ctx.fillStyle = ((y / 3 | 0) + c) % 2 ? '#111' : '#f4f4f4'; ctx.fillRect(x + c * 3, y, 3, 3); }
+      for (let y = RACE.on ? 185 : 207; y < (RACE.on ? 256 : 252); y += 3) for (let c = 0; c < 2; c++) { ctx.fillStyle = ((y / 3 | 0) + c) % 2 ? '#111' : '#f4f4f4'; ctx.fillRect(x + c * 3, y, 3, 3); }
       ctx.fillStyle = '#5d636b'; ctx.fillRect(x - 40, 108, 4, 92); ctx.fillStyle = '#8a929b'; ctx.fillRect(x - 40, 108, 1, 92);
       ctx.fillStyle = '#1a1a1f'; ctx.fillRect(x - 70, 98, 64, 22); ctx.fillStyle = '#3a3148'; ctx.fillRect(x - 70, 98, 64, 1);
-      for (let i = 0; i < 5; i++) { ctx.fillStyle = TRK.lap === 0 && DRV.v < 1 ? '#ff3030' : '#3fff7a'; ctx.fillRect(x - 66 + i * 12, 102, 6, 5); }
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = RACE.on ? raceLamp(i, 5) : TRK.lap === 0 && DRV.v < 1 ? '#ff3030' : '#3fff7a'; ctx.fillRect(x - 66 + i * 12, 102, 6, 5); }
       ptext(ctx, 'START ZIEL', x - 38 - (ptw('START ZIEL', 1) >> 1), 111, 1, '#ffffff');
     }
     for (const [dm, lab] of [[300, '300'], [200, '200'], [100, '100']]) {
@@ -1653,6 +1760,8 @@ function drawTrack(tm) {
       ctx.fillStyle = '#5d636b'; ctx.fillRect(bx, 182, 2, 16); ctx.fillStyle = '#0d0a10'; ctx.fillRect(bx - 9, 168, 20, 15); ctx.fillStyle = '#f4f4f4'; ctx.fillRect(bx - 8, 169, 18, 13); ptext(ctx, lab, bx + 1 - (ptw(lab, 1) >> 1), 173, 1, '#111');
     }
   }
+  if (RACE.on) { const x = sx(400); if (x > -80 && x < W + 80) { for (let y = 185; y < 256; y += 3) for (let c = 0; c < 2; c++) { ctx.fillStyle = ((y / 3 | 0) + c) % 2 ? '#111' : '#f4f4f4'; ctx.fillRect(x + c * 3, y, 3, 3); } ctx.fillStyle = '#5d636b'; ctx.fillRect(x - 50, 96, 4, 80); ctx.fillRect(x + 48, 96, 4, 80); ctx.fillStyle = '#1a1a1f'; ctx.fillRect(x - 52, 92, 106, 16); ptext(ctx, 'ZIEL 400 M', x + 1 - (ptw('ZIEL 400 M', 2) >> 1), 95, 2, '#ffcc3d'); } }
+  drawBot();
   // Reifenstapel im Vordergrund
   const m0 = Math.floor((TRK.dist - 40) / 160), m1 = m0 + Math.ceil(W / PXM / 160) + 2;
   for (let m = m0; m <= m1; m++) { const x = sx(m * 160 + 70); if (x < -30 || x > W + 30) continue; for (let i = 0; i < 2; i++) { ctx.fillStyle = '#0d0a10'; ctx.fillRect(x - 1, 259 + i * 5, 22, 6); ctx.fillStyle = i ? '#f1f1f1' : '#d62828'; ctx.fillRect(x, 260 + i * 5, 20, 4); ctx.fillStyle = '#1d1c21'; ctx.fillRect(x, 263 + i * 5, 20, 1); } }
@@ -1662,6 +1771,7 @@ function drawTrack(tm) {
     const dx = TRK.carX - Math.round(W / 2), by = TRK.bounce;
     ctx.save(); ctx.translate(dx, 0);
     const cx = G.ox + G.M.L / 2;
+    if (RACE.on) { ctx.translate(cx, 247); ctx.scale(.86, .86); ctx.translate(-cx, -GY); }
     ctx.globalAlpha = .45; pxEllipse(ctx, cx, GY, G.M.L / 2 + 6, 3, '#0a080c'); ctx.globalAlpha = 1;
     if (S.neon !== 'aus') { const c = NEON[S.neon]; for (let i = 0; i < 4; i++) { ctx.globalAlpha = .17 + i * .09; pxEllipse(ctx, cx, GY + 1, G.M.L / 2 + 16 - i * 11, 10 - i * 2, c); } ctx.globalAlpha = 1; }
     const shake = ENG.on && S.motor !== 'jet' && ENG.rpm < 1600 && DRV.v < 1 && (Math.floor(tm / 45) % 2) ? 1 : 0;
@@ -1670,9 +1780,11 @@ function drawTrack(tm) {
     ctx.restore();
   }
   // Fahrtwind-Linien
-  if (DRV.v > 90) { const n = Math.min(10, (DRV.v - 90) / 15 | 0), R = rng(Math.floor(tm / 50)); ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < n; i++) { const y = 120 + R() * 140 | 0, x = R() * W | 0; ctx.fillRect(x, y, 14 + R() * 30 | 0, 1); } }
+  if (DRV.v > 50) { const n = Math.min(26, (DRV.v - 50) / 8 | 0), a = Math.min(.55, (DRV.v - 50) / 260), R = rng(Math.floor(tm / 40)); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; for (let i = 0; i < n; i++) { const y = 90 + R() * 175 | 0, x = R() * W | 0; ctx.fillRect(x, y, 14 + R() * (20 + DRV.v * .3) | 0, 1); }
+    if (DRV.v > 140) { const v = Math.min(.45, (DRV.v - 140) / 300), gr = ctx.createRadialGradient(W / 2, 160, 110, W / 2, 160, 330); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${v.toFixed(2)})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); } }
   ctx.drawImage(vig, 0, 0);
   drawHUD();
+  if (RACE.on) { drawRaceHud(); return; }
   // Runden-Anzeige oben Mitte
   const PW2 = 150, X2 = (W >> 1) - (PW2 >> 1);
   ctx.fillStyle = 'rgba(10,8,14,.84)'; ctx.fillRect(X2, 5, PW2, 26); ctx.fillStyle = '#3a3148'; ctx.fillRect(X2, 5, PW2, 1); ctx.fillRect(X2, 30, PW2, 1);
