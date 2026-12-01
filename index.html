@@ -156,6 +156,15 @@ body.noscroll{overflow:hidden}
  .edside .btn{font-size:8px;padding:10px 8px}
 }
 /* Start + Drehen */
+.smenu{position:absolute;inset:0;z-index:39;display:flex;align-items:center;justify-content:center;background:rgba(10,7,14,.8);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:auto}.smenu[hidden]{display:none}
+.smbox{width:min(360px,100%);display:grid;gap:8px;text-align:center}
+.smbox h2{margin:0 0 4px;font:clamp(12px,2.4vw,18px)/1.3 'Press Start 2P',monospace;color:var(--yel);text-shadow:3px 3px 0 #a3261f}
+.smnav{display:grid;gap:7px}
+.smb{min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel2);border:3px solid #0d0a10;box-shadow:inset 0 0 0 2px var(--line);color:var(--txt);font:clamp(10px,1.6vw,13px) 'Press Start 2P',monospace;cursor:pointer}
+.smb.main{background:var(--yel);color:#1c1b1f;box-shadow:inset 0 0 0 2px #fff1a6}
+.smb.soon{color:var(--dim);cursor:default}
+.smb em{font:16px VT323,monospace;font-style:normal;padding:0 6px;background:#3a3148;color:var(--dim)}
+.smb:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .splash{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(10,7,14,.74);text-align:center;padding:20px;cursor:pointer}
 .splash h1{font:clamp(16px,3.6vw,34px)/1.3 'Press Start 2P',monospace;color:var(--yel);text-shadow:4px 4px 0 #a3261f;margin:0}
 .splash p{font:clamp(9px,1.5vw,13px) 'Press Start 2P',monospace;margin:0;animation:blink 1.1s steps(2) infinite}
@@ -198,6 +207,16 @@ body.noscroll{overflow:hidden}
   </aside>
   <div id="fade" class="fade"></div>
   <div id="rmenu" class="rmenu" hidden><div class="rbox"><h2>RENNSTRECKE</h2><button class="rbtn" id="rmFree"><b>FREIE FAHRT</b><span>Runden drehen und Zeiten jagen</span></button><button class="rbtn race" id="rmRace"><b>RENNEN GEGEN BOT</b><span>1 gegen 1 über 400 m mit Startampel – erst bei Grün losfahren!</span></button><div class="rdiff" id="rmDiff" role="group" aria-label="Schwierigkeit"><button data-d="0">LEICHT</button><button data-d="1" class="on">MITTEL</button><button data-d="2">SCHWER</button></div><button class="rcancel" id="rmCancel">Abbrechen</button></div></div>
+  <div id="startmenu" class="smenu" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle"><div class="smbox">
+    <h2 id="smTitle">HAUPTMENÜ</h2>
+    <nav class="smnav" aria-label="Hauptmenü">
+      <button class="smb main" id="smGarage">GARAGE</button>
+      <button class="smb soon" id="smParts">TEILESTORE <em>BALD</em></button>
+      <button class="smb" id="smRace">RENNEN</button>
+      <button class="smb soon" id="smShop">SHOP <em>BALD</em></button>
+      <button class="smb soon" id="smOpt">OPTIONS <em>BALD</em></button>
+    </nav>
+  </div></div>
   <div id="splash" class="splash">
     <h1>PIXEL TUNING<br>GARAGE</h1>
     <p>TIPPEN ZUM STARTEN</p>
@@ -1497,7 +1516,12 @@ function initUI() {
   holdBtn($('#gUp'), () => shiftTo(DRV.gear + 1), () => { });
   holdBtn($('#gDn'), () => shiftTo(DRV.gear - 1), () => { });
   $('#btnMute').addEventListener('click', toggleMute);
-  $('#splash').addEventListener('click', e => { if (e.target.closest('.legal')) return; initAudio(); if (AC && AC.state === 'suspended') AC.resume(); goFull(); $('#splash').classList.add('hidden'); });
+  $('#splash').addEventListener('click', e => { if (e.target.closest('.legal')) return; initAudio(); if (AC && AC.state === 'suspended') AC.resume(); goFull(); $('#splash').classList.add('hidden'); $('#startmenu').hidden = false; $('#smGarage').focus(); });
+  // Hauptmenü nach „Tippen zum Starten“
+  $('#smGarage').addEventListener('click', () => { $('#startmenu').hidden = true; });
+  $('#smRace').addEventListener('click', () => { $('#startmenu').hidden = true; trackButton(); });
+  // Teilestore, Shop und Options kommen noch – Knöpfe tun vorerst nichts
+  window.addEventListener('keydown', e => { if (!$('#startmenu').hidden && e.code !== 'Tab' && e.code !== 'Enter' && !(e.code === 'Space' && e.target.tagName === 'BUTTON')) e.stopImmediatePropagation(); }, true);
   const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range';
   const keyCls = (id, on) => { const el = $(id); if (el) el.classList.toggle('down', on); };
   window.addEventListener('keydown', e => {
