@@ -286,6 +286,18 @@ const MODELS = {
     rails: true,
     wid: 90, fr: { lamp: 'twin', grille: 'slit', intake: 'center', hatch: 1, antenna: 1, prof: [[0, .9], [.12, .97], [.5, 1], [.9, .99], [1, .94]], gprof: [[0, .86], [.85, .7], [1, .62]] }
   },
+  bison: {
+    name: 'Bison V8', desc: 'Muscle Car · 1970', L: 240, rw: 50, fw: 189, tire: 15, dy: 2, rimBase: 17, ps: 450, kg: 1600, cyl: 8, red: 6500, hand: 40, aero: 1, defStoss: 'lack', defColor: '#c62828', defDekor: 'rallye',
+    out: [[5, 0], [1, -5], [0, -19], [2, -29], [6, -33], [32, -34], [51, -34], [62, -40], [77, -51], [88, -54], [120, -54], [133, -51], [157, -37], [200, -35], [226, -34], [236, -30], [239, -26], [240, -19], [240, -6], [235, 0]],
+    glass: [[66, -36], [78, -50], [88, -52], [120, -52], [130, -50], [152, -36]],
+    pillars: [[96, 100]], belt: -36, crease: -30,
+    doors: [[98, -36, -2], [154, -35, -2]], handles: [[104, -32]], mirror: [150, -38],
+    head: [227, -26, 11, 6], ind: [229, -19, 6, 2], tail: [0, -27, 5, 6],
+    bumpers: [[0, 21, -10, 0], [218, 240, -10, 0]], molding: [21, 218, -14, 2], num: [126, -20], fuel: [30, -28],
+    spoiler: { x: 8, y: -34, type: 'trunk' }, hood: [[157, -37], [200, -35], [226, -34], [236, -30]], scoop: 189, blower: 192, exh: [16, -1],
+    muscle: true, wheelie: true,
+    wid: 106, fr: { lamp: 'quad', grille: 'full', intake: 'none', hatch: 0, prof: [[0, .92], [.15, .98], [.5, 1], [.9, 1], [1, .95]], gprof: [[0, .8], [.85, .6], [1, .52]] }
+  },
   falke: {
     name: 'Falke RS', desc: 'Sportwagen · Coupé', L: 232, rw: 46, fw: 182, tire: 16, dy: 5, rimBase: 19, ps: 520, kg: 1450, cyl: 6, red: 9000, hand: 62, aero: .98, defStoss: 'lack', defColor: '#ff7a1a',
     out: [[4, 0], [1, -5], [0, -18], [2, -26], [6, -32], [22, -34], [42, -37], [62, -46], [80, -52], [114, -53], [136, -49], [160, -35], [192, -30], [213, -25], [225, -20], [230, -14], [232, -8], [230, 0]],
@@ -335,6 +347,7 @@ const CATS = [
   { id: 'fahrwerk', short: 'FAHRWERK', name: 'Fahrwerk', groups: [
     { key: 'fahrwerk', label: 'Fahrwerk', opts: [['serie', 'Serie', 0, ''], ['federn', 'Sportfedern', 220, '−30 mm fest'], ['gewinde', 'Gewindefahrwerk', 1100, 'Höhe einstellbar'], ['air', 'Luftfahrwerk', 2600, 'bis auf den Boden'], ['offroad', 'Offroad-Lift', 1500, '+70 mm, größere Reifen']] },
     { key: 'hoehe', label: 'Höhe', type: 'range' },
+    { key: 'wbar', label: 'Wheelie Bar', opts: [['kein', 'Keine', 0, ''], ['ja', 'Wheelie Bar', 650, 'begrenzt das Aufbäumen']] },
     { key: 'bremsen', label: 'Bremsanlage', opts: [['serie', 'Serie', 0, ''], ['sport', 'Sportbremse', 890, 'rote Sättel'], ['keramik', 'Keramikbremse', 4200, 'große gelbe Sättel']] }
   ] },
   { id: 'felgen', short: 'FELGEN', name: 'Felgen & Reifen', groups: [
@@ -368,7 +381,7 @@ const CATS = [
 
 function defaults(model = 'pikko') {
   const M = MODELS[model];
-  return { model, motor: 'serie', aufl: 'sauger', soft: 'serie', nitro: 'kein', auspuff: 'serie', schaltung: 'auto', getriebe: 'serie', achse: 'serie', fahrwerk: 'serie', hoehe: 0, bremsen: 'serie', felge: 'stahl', zoll: M.rimBase, felgenfarbe: model === 'pikko' ? 'gun' : 'silber', reifen: 'serie', lippe: 'kein', schweller: 'kein', breitbau: 'kein', bodykit: 'kein', heck: 'kein', haube: 'serie', stoss: M.defStoss, farbe: M.defColor, finish: 'uni', dekor: 'kein', dekorfarbe: '#ffffff', nummer: '', toenung: 0, blende: 'kein', licht: 'serie', rueck: 'serie', neon: 'aus' };
+  return { model, motor: 'serie', aufl: 'sauger', soft: 'serie', nitro: 'kein', auspuff: 'serie', schaltung: 'auto', getriebe: 'serie', achse: 'serie', fahrwerk: 'serie', hoehe: 0, bremsen: 'serie', felge: 'stahl', zoll: M.rimBase, felgenfarbe: model === 'pikko' ? 'gun' : 'silber', reifen: 'serie', lippe: 'kein', schweller: 'kein', breitbau: 'kein', bodykit: 'kein', heck: 'kein', haube: 'serie', stoss: M.defStoss, farbe: M.defColor, finish: 'uni', dekor: M.defDekor || 'kein', dekorfarbe: '#ffffff', nummer: '', toenung: 0, blende: 'kein', licht: 'serie', rueck: 'serie', neon: 'aus', wbar: 'kein' };
 }
 let S = defaults();
 let BUILDS = {}; // eigener Tuningstand pro Auto (Schlüssel = Modell)
@@ -386,7 +399,7 @@ function calc() {
   if (S.haube === 'carbon') kg -= 14; if (S.haube === 'hutze') kg += 2;
   kg += ({ serie: 0, sport: 4, keramik: -6 })[S.bremsen]; if (S.nitro !== 'kein') kg += 14; if (S.schweller === 'ja') kg += 5; if (S.lippe === 'splitter') kg += 3;
   kg += (S.zoll - M.rimBase) * 2; if (S.reifen === 'offroad') kg += 12;
-  kg += ({ kein: 0, street: 9, rallye: 14, attack: 8, breit: 24 })[S.bodykit] || 0;
+  kg += ({ kein: 0, street: 9, rallye: 14, attack: 8, breit: 24 })[S.bodykit] || 0; if (S.wbar === 'ja') kg += 8;
   kg = Math.round(kg);
   const nos = NITRO[S.nitro];
   const aero = 1 - ({ kein: 0, lippe: 0, fluegel: .02, gt: .045 })[S.heck] - (S.fahrwerk === 'offroad' ? .08 : 0) - (S.breitbau === 'ja' ? .02 : 0) - (({ kein: 0, street: .005, rallye: .02, attack: .01, breit: .025 })[S.bodykit] || 0);
@@ -400,7 +413,7 @@ function calc() {
   const hand = Math.round(Math.max(1, Math.min(100, h)));
   let st = ({ uni: 0, metallic: 8, matt: 12, perl: 14, chrom: 18 })[S.finish]; if (S.felge !== 'stahl') st += 10; st += Math.max(0, S.zoll - M.rimBase) * 2;
   st += ({ kein: 0, seite: 6, rallye: 9, flammen: 12 })[S.dekor]; if (S.neon !== 'aus') st += 10; if (S.breitbau === 'ja') st += 14; st += ({ kein: 0, lippe: 3, fluegel: 7, gt: 11 })[S.heck];
-  st += ({ kein: 0, lippe: 4, splitter: 7 })[S.lippe]; if (S.schweller === 'ja') st += 4; st += ({ kein: 0, street: 12, rallye: 12, attack: 14, breit: 16 })[S.bodykit] || 0; st += [0, 4, 7][S.toenung]; st += ({ kein: 0, schwarz: 2, tuning: 3, driftking: 4 })[S.blende] || 0; st += Math.max(0, -S.hoehe) / 6; st += ({ serie: 0, xenon: 3, boese: 5 })[S.licht];
+  st += ({ kein: 0, lippe: 4, splitter: 7 })[S.lippe]; if (S.schweller === 'ja') st += 4; st += ({ kein: 0, street: 12, rallye: 12, attack: 14, breit: 16 })[S.bodykit] || 0; st += [0, 4, 7][S.toenung]; st += ({ kein: 0, schwarz: 2, tuning: 3, driftking: 4 })[S.blende] || 0; if (S.wbar === 'ja') st += 4; st += Math.max(0, -S.hoehe) / 6; st += ({ serie: 0, xenon: 3, boese: 5 })[S.licht];
   if (S.rueck === 'smoke') st += 3; st += ({ serie: 0, hutze: 5, carbon: 7 })[S.haube]; if (S.aufl === 'kompressor' && !jet) st += 9; st += ({ serie: 0, sport: 2, doppel: 4, racing: 6, seite: 8, straight: 9 })[S.auspuff];
   if (S.nummer !== '') st += 4; if (S.reifen === 'weiss' || S.reifen === 'offroad') st += 6; if (S.bremsen !== 'serie' && S.felge !== 'stahl' && S.felge !== 'aero') st += 4;
   if (S.farbe.toLowerCase() !== M.defColor) st += 4; if (jet) st += 15; if (S.fahrwerk === 'offroad') st += 6; if (S.stoss !== M.defStoss) st += 3;
@@ -744,6 +757,21 @@ function drawFalkeExtras(g, M, ox, sill, archR, acy, base) {
   }
 }
 
+// Bison V8: Powerdome auf der Haube und Chromstoßstangen
+function drawMuscleExtras(g, M, ox, sill, base) {
+  if (S.haube === 'serie' && !(S.aufl === 'kompressor' && S.motor !== 'jet')) {
+    const y = x => Math.round(sill + hoodY(M, x)); g.fillStyle = base;
+    fillPoly(g, [[ox + 164, y(164)], [ox + 172, y(172) - 5], [ox + 206, y(206) - 5], [ox + 212, y(212)]]);
+    g.fillStyle = shade(base, .35); g.fillRect(ox + 172, y(172) - 5, 34, 1); g.fillStyle = '#0d0d10'; fillPoly(g, [[ox + 206, y(206) - 4], [ox + 211, y(211)], [ox + 206, y(206)]]);
+  }
+  if (S.stoss !== 'plastik') for (const [x0, x1, y0, y1] of M.bumpers) { g.fillStyle = '#c3c9cf'; g.fillRect(ox + x0, sill + y0, x1 - x0, y1 - y0); g.fillStyle = '#eef2f6'; g.fillRect(ox + x0, sill + y0, x1 - x0, 1); g.fillStyle = '#7d848b'; g.fillRect(ox + x0, sill + y1 - 2, x1 - x0, 1); }
+}
+// Wheelie Bar: Stange von der Hinterachse nach hinten mit kleinem Rad knapp über dem Boden
+function drawWheelieBar(g, M, ox, sill, wcy) {
+  const ex = ox - 22, ey = GY - 7, ax = ox + M.rw;
+  pline(g, ax, wcy + 1, ex, ey, '#2b2e33'); pline(g, ax, wcy + 2, ex, ey + 1, '#2b2e33'); pline(g, ox + 4, sill - 4, ex + 2, ey - 1, '#3a3d43');
+  pcirc(g, ex, ey, 2, '#141518'); g.fillStyle = '#9aa1a8'; g.fillRect(ex, ey, 1, 1);
+}
 function renderSide() {
   const M = MODELS[S.model];
   const off = S.fahrwerk === 'offroad';
@@ -831,6 +859,8 @@ function renderSide() {
   drawSpoiler(g, M, ox, sill, base);
   drawBodykit(g, M, ox, sill, archR, acy, base);
   if (M.sport) drawFalkeExtras(g, M, ox, sill, archR, acy, base);
+  if (M.muscle) drawMuscleExtras(g, M, ox, sill, base);
+  if (S.wbar === 'ja') drawWheelieBar(g, M, ox, sill, wcy);
   if (M.rails) { const y = sill + Math.min(...M.out.map(p => p[1])), x0 = ox + 20, x1 = ox + 160; g.fillStyle = '#1c1d21'; g.fillRect(x0, y - 4, x1 - x0, 2); for (const x of [x0, Math.round((x0 + x1) / 2), x1 - 4]) g.fillRect(x, y - 3, 4, 3); g.fillStyle = '#4a4d54'; g.fillRect(x0 + 1, y - 4, x1 - x0 - 2, 1); }
   if (S.aufl === 'kompressor' && S.motor !== 'jet') {
     const X = ox + M.blower, Y = Math.round(sill + hoodY(M, M.blower)) + 1;
@@ -956,6 +986,7 @@ function renderFR(rear) {
   const plate = y => { rect(-12, y - 1, 24, 9, '#0f1013'); rect(-11, y, 22, 7, '#f2f2ef'); rect(-11, y, 2, 7, '#1d3a8a'); return y; };
   const plates = [];
   const plastik = S.stoss === 'plastik';
+  if (M.muscle && !plastik) { rect(-hw - 1, s - 1, 2 * hw + 2, 9, '#c3c9cf'); rect(-hw - 1, s + 7, 2 * hw + 2, 1, '#eef2f6'); rect(-hw - 1, s + 1, 2 * hw + 2, 1, '#7d848b'); }
   if (plastik) { rect(-hw - 1, s - 1, 2 * hw + 2, 10, '#45474d'); rect(-hw - 1, s + 8, 2 * hw + 2, 1, '#5c5e65'); rect(-hw - 1, s + 4, 2 * hw + 2, 1, '#34363b'); }
   if (!rear) {
     const [, , hwL, hhL] = M.head, hc = S.licht === 'xenon' ? (on ? '#eaf4ff' : '#bcd6f2') : (on ? '#fffbe0' : '#e6e1c4');
@@ -963,10 +994,12 @@ function renderFR(rear) {
     if (F.grille === 'slit') { rect(-hw * .4, hy + 1, hw * .8, 2, DK); rect(-hw * .4, hy + 3, hw * .8, 1, shade(pc, -.4)); }
     if (F.grille === 'bars') { const gw = Math.round(hw * .42); rect(-gw - 1, hy - 2, 2 * gw + 2, hh + 3, '#c9ced3'); rect(-gw, hy - 1, 2 * gw, hh + 1, DK); for (let y = hy; y < hy + hh; y += 2) rect(-gw + 1, y, 2 * gw - 2, 1, '#8d949b'); circ(0, hy + hh / 2, 2.5, '#c9ced3'); circ(0, hy + hh / 2, 1.5, '#5a6068'); }
     if (F.grille === 'none') for (const sx of [-1, 1]) rect(sx > 0 ? 5 : -15, bl - 7, 10, 2, DK);
+    if (F.grille === 'full') { rect(-hw * .94, hy - 3, hw * 1.88, hh + 6, DK); for (let y = hy - 2; y < hy + hh + 3; y += 2) rect(-hw * .92, y, hw * 1.84, 1, '#2e3036'); rect(-hw * .95, hy - 4, hw * 1.9, 1, '#c3c9cf'); rect(-hw * .95, hy + hh + 3, hw * 1.9, 1, '#c3c9cf'); }
     for (const sx of [-1, 1]) {
       const x = sx > 0 ? L0 : -L0 - lw;
       if (F.lamp === 'trap') { const p = sx > 0 ? [[x, hy], [x + lw, hy + 1], [x + lw, hy + hh], [x + 3, hy + hh]] : [[x + lw, hy], [x, hy + 1], [x, hy + hh], [x + lw - 3, hy + hh]]; rect(x - 1, hy - 1, lw + 2, hh + 2, DK); g.fillStyle = hc; fillPoly(g, p); circ(x + lw / 2, hy + hh / 2, 1.5, on ? '#ffffff' : shade(hc, -.3)); rect(sx > 0 ? x + lw - 3 : x, hy - 3, 3, 2, '#ff9a1f'); }
       else if (F.lamp === 'twin') { rect(x - 1, hy - 1, lw + 2, hh + 2, '#c9ced3'); rect(x, hy, lw, hh, hc); circ(x + (sx > 0 ? 3 : lw - 3), hy + hh / 2, 2, on ? '#ffffff' : shade(hc, -.3)); circ(x + (sx > 0 ? lw - 4 : 4), hy + hh / 2, 1.5, on ? '#ffffff' : shade(hc, -.2)); rect(sx > 0 ? x + lw - 2 : x, hy, 2, hh, '#ff9a1f'); }
+      else if (F.lamp === 'quad') { const w2 = Math.floor(lw / 2) - 1; for (const k of [0, 1]) { const xx = x + k * (w2 + 2); rect(xx - 1, hy - 1, w2 + 2, hh + 2, '#c3c9cf'); rect(xx, hy, w2, hh, hc); rect(xx + Math.floor(w2 / 2) - 1, hy + Math.floor(hh / 2) - 1, 2, 2, on ? '#ffffff' : shade(hc, -.3)); } }
       else { rect(x - 1, hy - 1, lw + 2, hh + 1, DK); g.fillStyle = hc; fillPoly(g, sx > 0 ? [[x, hy], [x + lw, hy + 2], [x + lw, hy + hh - 1], [x, hy + hh - 2]] : [[x + lw, hy], [x, hy + 2], [x, hy + hh - 1], [x + lw, hy + hh - 2]]); rect(x + 1, hy + hh - 2, lw - 2, 1, on ? '#ffffff' : '#e6eef5'); }
       if (S.licht === 'boese') { g.fillStyle = shade(pc, .04); fillPoly(g, [[x - 1, hy + hh + 1], [x + lw + 1, hy + hh + 1], [x + lw + 1, hy + (sx > 0 ? hh * .35 : hh * .75)], [x - 1, hy + (sx > 0 ? hh * .75 : hh * .35)]]); }
     }
@@ -974,6 +1007,7 @@ function renderFR(rear) {
     if (F.intake === 'center') { rect(-hw * .45, s + 2, hw * .9, 5, DK); for (let x = -Math.round(hw * .45) + 2; x < hw * .45; x += 3) rect(x, s + 3, 1, 3, MESH); for (const sx of [-1, 1]) { circ(sx * Math.round(hw * .72), s + 5, 2.5, DK); circ(sx * Math.round(hw * .72), s + 5, 1.5, on ? '#fff6d0' : '#d9dde1'); } }
     if (F.intake === 'race') { rect(-hw * .5, s + 2, hw, 9, DK); for (let y = s + 4; y < s + 10; y += 3) rect(-hw * .5 + 1, y, hw - 2, 1, MESH); for (const sx of [-1, 1]) { g.fillStyle = DK; fillPoly(g, sx > 0 ? [[hw * .62, s + 3], [hw * .9, s + 3], [hw * .9, s + 10], [hw * .7, s + 10]] : [[-hw * .62, s + 3], [-hw * .9, s + 3], [-hw * .9, s + 10], [-hw * .7, s + 10]]); } }
     plates.push(plate(F.intake === 'race' ? s + 12 : s + (plastik ? 11 : 9)));
+    if (M.muscle && S.haube === 'serie' && S.aufl !== 'kompressor') { rect(-13, bl - 3, 26, 5, pc); rect(-13, bl + 1, 26, 1, shade(pc, .35)); rect(-10, bl - 1, 20, 2, '#0d0d10'); }
     if (S.haube === 'hutze' && S.aufl !== 'kompressor') { rect(-8, bl - 3, 16, 4, pc); rect(-8, bl, 16, 1, shade(pc, .3)); rect(-6, bl - 2, 12, 2, '#0d0d10'); }
     if (S.lippe === 'lippe') rect(-hw + 3, s - 3, 2 * hw - 6, 3, '#2a2b30');
     if (S.lippe === 'splitter') { rect(-hw - 2, s - 4, 2 * hw + 4, 4, carbonC); rect(-hw - 2, s - 1, 2 * hw + 4, 1, '#4a4e57'); }
@@ -985,7 +1019,9 @@ function renderFR(rear) {
     const [, , tlw, thh] = M.tail, sm = S.rueck === 'smoke', red = sm ? (on ? '#7a1820' : '#3b1416') : (on ? '#ff3030' : '#b3121c');
     const lw = Math.round(hw * (F.lamp === 'slim' ? .36 : F.grille === 'bars' ? .34 : .27)), th = Math.max(4, Math.min(thh, 10)), ty = Math.round(s - M.tail[1] - thh), L0 = Math.round(hw - 3 - lw);
     g.strokeStyle = shade(pc, -.42); g.lineWidth = 1; if (!F.hatch) g.strokeRect(-L0 + 3.5, ty - 1.5, 2 * L0 - 7, bl - ty - 1); else { g.beginPath(); g.moveTo(-L0 + 2, s + 11); g.lineTo(L0 - 2, s + 11); g.stroke(); }
-    for (const sx of [-1, 1]) {
+    if (F.lamp === 'quad') { const bw = L0 + lw; rect(-bw - 2, ty - 2, 2 * bw + 4, th + 4, '#c3c9cf'); rect(-bw, ty, 2 * bw, th, red); for (let xx = -bw + 6; xx < bw; xx += 7) rect(xx, ty, 1, th, shade(red, -.35)); rect(-5, ty, 10, th, sm ? '#5a4a4c' : '#e8e4da'); rect(-bw + 1, ty + th - 1, 2 * bw - 2, 1, on ? '#ffb0a0' : shade(red, .3)); }
+    if (S.wbar === 'ja') { rect(-10, 5, 20, 2, '#2b2e33'); for (const sx of [-1, 1]) { circ(sx * 9, 5, 2.5, '#141518'); rect(sx * 9, 5, 1, 1, '#9aa1a8'); } }
+    if (F.lamp !== 'quad') for (const sx of [-1, 1]) {
       const x = sx > 0 ? L0 : -L0 - lw, iw = Math.max(2, Math.round(lw * .35));
       rect(x - 1, ty - 1, lw + 2, th + 2, '#1a1b1f'); rect(x, ty, lw, th, red);
       rect(sx > 0 ? x + lw - iw : x, ty, iw, Math.max(2, Math.round(th / 2)), sm ? '#5a2026' : '#ff9a1f'); rect(sx > 0 ? x : x + lw - iw, ty, iw, Math.max(1, Math.round(th / 3)), sm ? '#5a4a4c' : '#e8e4da');
@@ -1209,6 +1245,13 @@ function updateEngine(dt) {
   if (v0 < .5 && DRV.v >= .5 && thrIn) DRV.runT = 0;
   if (DRV.runT >= 0) { DRV.runT += dt; if (DRV.v < .3 || brakeHeld) DRV.runT = -1; else if (v0 < 100 && DRV.v >= 100) { DRV.last = DRV.runT; DRV.lastT = 4; DRV.runT = -1; } }
   if (DRV.lastT > 0) DRV.lastT -= dt;
+  // Aufbäumen: Muscle Car ab 500 PS im 1. und 2. Gang ab mittlerer Drehzahl (nur Rennstrecke)
+  { const M = MODELS[S.model]; let tp = 0;
+    if (MODE === 'track' && M.wheelie && STATS.ps >= 500 && (DRV.gear === 1 || DRV.gear === 2) && DRV.shiftT <= 0 && ENG.thr > .5 && ENG.on) {
+      const x = ENG.rpm / red; if (x > .5 && x < .985) tp = Math.min(1, (x - .5) / .32) * (DRV.gear === 1 ? 1 : .55) * Math.max(.75, Math.min(1.4, .75 + (STATS.ps - 500) / 700)) * .14;
+    }
+    if (S.wbar === 'ja') tp = Math.min(tp, Math.asin(5 / (M.rw + 22)));
+    DRV.pitch = (DRV.pitch || 0) + (tp - (DRV.pitch || 0)) * Math.min(1, dt * (tp > (DRV.pitch || 0) ? 2.6 : 6)); if (DRV.pitch < .001) DRV.pitch = 0; }
   // Räder
   const spinT = DRV.trac ? Math.min(70, DRV.v / 3.6 / .3 + 18) : DRV.v / 3.6 / .3;
   wheelV += (Math.min(70, spinT) - wheelV) * Math.min(1, dt * 8); if (wheelV < .02) wheelV = 0;
@@ -1622,7 +1665,7 @@ function drawTrack(tm) {
     ctx.globalAlpha = .45; pxEllipse(ctx, cx, GY, G.M.L / 2 + 6, 3, '#0a080c'); ctx.globalAlpha = 1;
     if (S.neon !== 'aus') { const c = NEON[S.neon]; for (let i = 0; i < 4; i++) { ctx.globalAlpha = .17 + i * .09; pxEllipse(ctx, cx, GY + 1, G.M.L / 2 + 16 - i * 11, 10 - i * 2, c); } ctx.globalAlpha = 1; }
     const shake = ENG.on && S.motor !== 'jet' && ENG.rpm < 1600 && DRV.v < 1 && (Math.floor(tm / 45) % 2) ? 1 : 0;
-    ctx.drawImage(car, 0, shake - by);
+    if (DRV.pitch > 0) { const px = G.ox + G.M.rw; ctx.save(); ctx.translate(px, GY); ctx.rotate(-DRV.pitch); ctx.translate(-px, -GY); ctx.drawImage(car, 0, shake - by); ctx.restore(); } else ctx.drawImage(car, 0, shake - by);
     drawParticles();
     ctx.restore();
   }
