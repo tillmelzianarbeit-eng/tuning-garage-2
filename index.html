@@ -307,7 +307,7 @@ MODELS.kombi = Object.assign({}, MODELS.varo, {
 });
 
 const ENGINES = { serie: { ps: null, kg: 0, cyl: null, red: null }, r4: { ps: 150, kg: 25, cyl: 4, red: 7400 }, v6: { ps: 250, kg: 75, cyl: 6, red: 7200 }, v8: { ps: 420, kg: 135, cyl: 8, red: 7000 }, v12: { ps: 620, kg: 190, cyl: 12, red: 8400 }, jet: { ps: 2500, kg: 260, cyl: 0, red: 12000 }, diesel: { ps: 130, kg: 45, cyl: 4, red: 4800, diesel: true } };
-const AUFL = { sauger: [1, 0], turbo: [1.35, 15], biturbo: [1.6, 30], kompressor: [1.45, 25] };
+const AUFL = { sauger: [1, 0], turbo: [1.35, 15], biturbo: [1.6, 30], kompressor: [1.45, 25], stututu: [1.4, 15] };
 const SOFT = { serie: 1, s1: 1.1, s2: 1.2, s3: 1.32 };
 const EXH = { serie: { m: 1, kg: 0, cut: 420, gain: .20, dist: 3 }, sport: { m: 1.03, kg: -2, cut: 650, gain: .26, dist: 8 }, doppel: { m: 1.05, kg: 0, cut: 800, gain: .29, dist: 12 }, racing: { m: 1.08, kg: -5, cut: 1400, gain: .34, dist: 26 }, seite: { m: 1.07, kg: -3, cut: 1150, gain: .33, dist: 20 }, straight: { m: 1.1, kg: -8, cut: 2100, gain: .37, dist: 34 } };
 const NITRO = { kein: 0, n50: 50, n150: 150, n300: 300 };
@@ -322,7 +322,7 @@ const CATS = [
   { id: 'auto', short: 'AUTO', name: 'Fahrzeug', groups: [{ key: 'model', label: 'Basisfahrzeug', type: 'cards' }] },
   { id: 'motor', short: 'MOTOR', name: 'Motor', groups: [
     { key: 'motor', label: 'Motorblock', opts: [['serie', 'Serienmotor', 0, 'Original-Aggregat'], ['r4', '2.0 16V Vierzylinder', 1900, '150 PS Basis'], ['v6', '3.2 V6', 4800, '250 PS Basis'], ['v8', '5.0 V8', 8900, '420 PS Basis · blubbert'], ['v12', '6.0 V12', 18500, '620 PS Basis'], ['jet', 'Jet-Turbine', 99000, '2500 PS · warum nicht'], ['diesel', '1.9 Turbodiesel', 2400, '130 PS · nagelt, viel Drehmoment']] },
-    { key: 'aufl', label: 'Aufladung', opts: [['sauger', 'Sauger', 0, ''], ['turbo', 'Turbo-Kit', 2400, '+35 % · pfeift'], ['biturbo', 'Biturbo', 5200, '+60 %'], ['kompressor', 'Kompressor', 4300, '+45 % · ragt aus der Haube']] },
+    { key: 'aufl', label: 'Aufladung', opts: [['sauger', 'Sauger', 0, ''], ['turbo', 'Turbo-Kit', 2400, '+35 % · pfeift'], ['biturbo', 'Biturbo', 5200, '+60 %'], ['kompressor', 'Kompressor', 4300, '+45 % · ragt aus der Haube'], ['stututu', 'Stututu', 5900, '+40 % · flattert nach dem Gasgeben']] },
     { key: 'soft', label: 'Software', opts: [['serie', 'Serie', 0, ''], ['s1', 'Stage 1', 450, '+10 %'], ['s2', 'Stage 2', 900, '+20 % · Pops & Bangs'], ['s3', 'Stage 3', 1600, '+32 % · Flammen beim Gaswegnehmen']] },
     { key: 'nitro', label: 'Lachgas', opts: [['kein', 'Kein', 0, ''], ['n50', '50-Shot', 900, '+50 PS · NOS-Knopf'], ['n150', '150-Shot', 1800, '+150 PS'], ['n300', '300-Shot', 3200, '+300 PS']] }
   ] },
@@ -1061,6 +1061,22 @@ function burst(freq, type, dur, gain, q = 1) {
   const g = AC.createGain(), t = AC.currentTime; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   s.connect(f); f.connect(g); g.connect(A.comp); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
 }
+// Stututu: abfallendes Turbo-Pfeifen + Flattern (stu-tu-tu-tu), das langsamer und leiser wird
+function tone(f0, f1, dur, gain, at, type) {
+  if (!AC || muted) return; const o = AC.createOscillator(), g = AC.createGain(), t = at || AC.currentTime; o.type = type || 'sine';
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(gain, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(A.comp); o.start(t); o.stop(t + dur + .05);
+}
+function flutterBurst(freq, dur, gain, at) {
+  if (!AC || muted) return; const s = AC.createBufferSource(); s.buffer = A.nb; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3.5;
+  const g = AC.createGain(); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(gain, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + dur);
+  s.connect(f); f.connect(g); g.connect(A.comp); s.start(at, Math.random() * 1.5); s.stop(at + dur + .05);
+}
+function stututu(power) {
+  if (!AC || muted) return; const now = AC.currentTime + .02; let t = now, gap = .055, a = 1;
+  tone(4200, 1100, .75, .05 * power, now);
+  for (let i = 0; i < 9; i++) { flutterBurst(1050 - i * 35, .05, 1.1 * a * power, t); tone(640 - i * 18, 430, .045, .32 * a * power, t, 'triangle'); t += gap; gap *= 1.09; a *= .8; }
+}
 function updateAudio() {
   if (!AC) return; const t = AC.currentTime, E = engInfo(), rpm = Math.max(ENG.rpm, 1);
   A.master.gain.setTargetAtTime(ENG.on && !muted ? .8 : 0, t, ENG.on ? .05 : .3);
@@ -1082,7 +1098,7 @@ function updateAudio() {
   { const x = rpm / E.red, nag = E.diesel ? (.5 - .32 * Math.min(1, x * 1.6)) * (1 - .35 * ENG.thr) + .07 : 0; A.dlfo.frequency.setTargetAtTime(Math.max(5, rpm / 30), t, .02); A.dlvl.gain.setTargetAtTime(nag * .55, t, .05); }
   A.lfo.frequency.setTargetAtTime(f / (E.cyl >= 8 ? 4 : 2), t, .05); A.lfoG.gain.setTargetAtTime((E.cyl >= 8 ? .12 : .04) * (1 - ENG.thr * .7), t, .1);
   let tg = 0, tf = 0;
-  if (S.aufl === 'turbo' || S.aufl === 'biturbo') { tg = .045 * ENG.boost; tf = 1600 + rpm * .9 + ENG.boost * 800; }
+  if (S.aufl === 'turbo' || S.aufl === 'biturbo' || S.aufl === 'stututu') { tg = .045 * ENG.boost; tf = 1600 + rpm * .9 + ENG.boost * 800; }
   else if (S.aufl === 'kompressor') { tg = .03 * (rpm / E.red); tf = rpm * 1.4; }
   else if (E.diesel) { tg = .032 * ENG.boost; tf = 2300 + rpm * .6 + ENG.boost * 700; }
   A.twg.gain.setTargetAtTime(tg, t, .05); if (tf) A.tw.frequency.setTargetAtTime(tf, t, .03);
@@ -1133,6 +1149,7 @@ function shiftTo(g) {
   DRV.shiftTo = g; DRV.shiftT = (g === 0 || DRV.gear === 0) ? .12 : D.shift;
   if (g > DRV.gear && DRV.gear > 0 && ENG.thr > .5) {
     if ((S.aufl === 'turbo' || S.aufl === 'biturbo') && ENG.boost > .35) burst(2600, 'highpass', .3, .18);
+    if (S.aufl === 'stututu' && ENG.boost > .35 && S.motor !== 'jet') stututu(.6);
     if (S.getriebe === 'seq' || flamesOn()) { pop(false); }
   }
   updateGearUI();
@@ -1178,6 +1195,7 @@ function updateEngine(dt) {
     if (ENG.prevG && !gasHeld && ENG.rpm > red * .45 && !jet) {
       if (popsOn()) ENG.pop = .9;
       if ((S.aufl === 'turbo' || S.aufl === 'biturbo') && ENG.boost > .35) burst(2600, 'highpass', .45, .22);
+      if (S.aufl === 'stututu' && ENG.boost > .25) stututu(Math.min(1, .5 + ENG.boost * .6));
     }
     ENG.prevG = gasHeld;
     ENG.boost += ((gasHeld ? Math.min(1, ENG.rpm / red * 1.3) : 0) - ENG.boost) * Math.min(1, dt * (gasHeld ? 2.5 : 6));
