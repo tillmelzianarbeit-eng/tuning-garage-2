@@ -306,10 +306,10 @@ MODELS.kombi = Object.assign({}, MODELS.varo, {
   pillars: [[15, 20], [61, 65], [128, 132]], belt: -46, tail: [0, -50, 4, 16], spoiler: { x: 12, y: -68, type: 'roof' }
 });
 
-const ENGINES = { serie: { ps: null, kg: 0, cyl: null, red: null }, r4: { ps: 150, kg: 25, cyl: 4, red: 7400 }, v6: { ps: 250, kg: 75, cyl: 6, red: 7200 }, v8: { ps: 420, kg: 135, cyl: 8, red: 7000 }, v12: { ps: 620, kg: 190, cyl: 12, red: 8400 }, jet: { ps: 2500, kg: 260, cyl: 0, red: 12000 } };
+const ENGINES = { serie: { ps: null, kg: 0, cyl: null, red: null }, r4: { ps: 150, kg: 25, cyl: 4, red: 7400 }, v6: { ps: 250, kg: 75, cyl: 6, red: 7200 }, v8: { ps: 420, kg: 135, cyl: 8, red: 7000 }, v12: { ps: 620, kg: 190, cyl: 12, red: 8400 }, jet: { ps: 2500, kg: 260, cyl: 0, red: 12000 }, diesel: { ps: 130, kg: 45, cyl: 4, red: 4800, diesel: true } };
 const AUFL = { sauger: [1, 0], turbo: [1.35, 15], biturbo: [1.6, 30], kompressor: [1.45, 25] };
 const SOFT = { serie: 1, s1: 1.1, s2: 1.2, s3: 1.32 };
-const EXH = { serie: { m: 1, kg: 0, cut: 420, gain: .20, dist: 3 }, sport: { m: 1.03, kg: -2, cut: 650, gain: .26, dist: 8 }, doppel: { m: 1.05, kg: 0, cut: 800, gain: .29, dist: 12 }, racing: { m: 1.08, kg: -5, cut: 1400, gain: .34, dist: 26 }, seite: { m: 1.07, kg: -3, cut: 1150, gain: .33, dist: 20 } };
+const EXH = { serie: { m: 1, kg: 0, cut: 420, gain: .20, dist: 3 }, sport: { m: 1.03, kg: -2, cut: 650, gain: .26, dist: 8 }, doppel: { m: 1.05, kg: 0, cut: 800, gain: .29, dist: 12 }, racing: { m: 1.08, kg: -5, cut: 1400, gain: .34, dist: 26 }, seite: { m: 1.07, kg: -3, cut: 1150, gain: .33, dist: 20 }, straight: { m: 1.1, kg: -8, cut: 2100, gain: .37, dist: 34 } };
 const NITRO = { kein: 0, n50: 50, n150: 150, n300: 300 };
 const HRANGE = { serie: [0, 0], federn: [-30, -30], gewinde: [-70, -10], air: [-80, 20], offroad: [70, 70] };
 const BRAKES = { serie: { c: '#3a3d42', big: false }, sport: { c: '#d62828', big: false }, keramik: { c: '#f2c230', big: true } };
@@ -321,12 +321,12 @@ const DECOR = [['#ffffff', 'Weiß'], ['#111111', 'Schwarz'], ['#f2b705', 'Gelb']
 const CATS = [
   { id: 'auto', short: 'AUTO', name: 'Fahrzeug', groups: [{ key: 'model', label: 'Basisfahrzeug', type: 'cards' }] },
   { id: 'motor', short: 'MOTOR', name: 'Motor', groups: [
-    { key: 'motor', label: 'Motorblock', opts: [['serie', 'Serienmotor', 0, 'Original-Aggregat'], ['r4', '2.0 16V Vierzylinder', 1900, '150 PS Basis'], ['v6', '3.2 V6', 4800, '250 PS Basis'], ['v8', '5.0 V8', 8900, '420 PS Basis · blubbert'], ['v12', '6.0 V12', 18500, '620 PS Basis'], ['jet', 'Jet-Turbine', 99000, '2500 PS · warum nicht']] },
+    { key: 'motor', label: 'Motorblock', opts: [['serie', 'Serienmotor', 0, 'Original-Aggregat'], ['r4', '2.0 16V Vierzylinder', 1900, '150 PS Basis'], ['v6', '3.2 V6', 4800, '250 PS Basis'], ['v8', '5.0 V8', 8900, '420 PS Basis · blubbert'], ['v12', '6.0 V12', 18500, '620 PS Basis'], ['jet', 'Jet-Turbine', 99000, '2500 PS · warum nicht'], ['diesel', '1.9 Turbodiesel', 2400, '130 PS · nagelt, viel Drehmoment']] },
     { key: 'aufl', label: 'Aufladung', opts: [['sauger', 'Sauger', 0, ''], ['turbo', 'Turbo-Kit', 2400, '+35 % · pfeift'], ['biturbo', 'Biturbo', 5200, '+60 %'], ['kompressor', 'Kompressor', 4300, '+45 % · ragt aus der Haube']] },
     { key: 'soft', label: 'Software', opts: [['serie', 'Serie', 0, ''], ['s1', 'Stage 1', 450, '+10 %'], ['s2', 'Stage 2', 900, '+20 % · Pops & Bangs'], ['s3', 'Stage 3', 1600, '+32 % · Flammen beim Gaswegnehmen']] },
     { key: 'nitro', label: 'Lachgas', opts: [['kein', 'Kein', 0, ''], ['n50', '50-Shot', 900, '+50 PS · NOS-Knopf'], ['n150', '150-Shot', 1800, '+150 PS'], ['n300', '300-Shot', 3200, '+300 PS']] }
   ] },
-  { id: 'auspuff', short: 'AUSPUFF', name: 'Auspuff', groups: [{ key: 'auspuff', label: 'Abgasanlage', opts: [['serie', 'Serie', 0, 'leise'], ['sport', 'Sport-Endtopf', 390, '+3 %'], ['doppel', 'Doppelrohr', 690, '+5 %'], ['racing', 'Racing-Ofenrohr', 1150, '+8 % · laut'], ['seite', 'Sidepipe', 980, '+7 % · Ausgang vorm Hinterrad']] }] },
+  { id: 'auspuff', short: 'AUSPUFF', name: 'Auspuff', groups: [{ key: 'auspuff', label: 'Abgasanlage', opts: [['serie', 'Serie', 0, 'leise'], ['sport', 'Sport-Endtopf', 390, '+3 %'], ['doppel', 'Doppelrohr', 690, '+5 %'], ['racing', 'Racing-Ofenrohr', 1150, '+8 % · laut'], ['seite', 'Sidepipe', 980, '+7 % · Ausgang vorm Hinterrad'], ['straight', 'Straight Pipe', 600, '+10 % · ohne Dämpfer, knallt']] }] },
   { id: 'getriebe', short: 'GETRIEBE', name: 'Getriebe', groups: [
     { key: 'schaltung', label: 'Schaltung', opts: [['auto', 'Automatik', 0, 'schaltet von selbst'], ['manuell', 'Manuell', 0, 'du schaltest mit + und −']] },
     { key: 'getriebe', label: 'Getriebe', opts: [['serie', 'Serie 5-Gang', 0, ''], ['sport6', 'Sport 6-Gang', 1900, 'enger gestuft, schneller schalten'], ['seq', 'Sequenziell 6-Gang', 7800, 'Rennsport, Blitzschaltung']] },
@@ -375,7 +375,7 @@ let BUILDS = {}; // eigener Tuningstand pro Auto (Schlüssel = Modell)
 const rimColor = id => id === 'wagen' ? S.farbe : RIMC[id];
 
 // ================= STATS =================
-function engInfo() { const M = MODELS[S.model], E = ENGINES[S.motor]; return { cyl: E.cyl ?? M.cyl, red: E.ps ? Math.max(E.red, M.red) : M.red, ps: E.ps ? Math.max(E.ps, Math.round(M.ps * 1.08)) : M.ps, kg: E.kg }; }
+function engInfo() { const M = MODELS[S.model], E = ENGINES[S.motor]; return { cyl: E.cyl ?? M.cyl, red: E.diesel ? E.red : E.ps ? Math.max(E.red, M.red) : M.red, diesel: !!E.diesel, ps: E.ps ? Math.max(E.ps, Math.round(M.ps * 1.08)) : M.ps, kg: E.kg }; }
 function calc() {
   const M = MODELS[S.model], E = engInfo(), jet = S.motor === 'jet';
   const A = jet ? [1, 0] : AUFL[S.aufl], X = EXH[S.auspuff];
@@ -401,7 +401,7 @@ function calc() {
   let st = ({ uni: 0, metallic: 8, matt: 12, perl: 14, chrom: 18 })[S.finish]; if (S.felge !== 'stahl') st += 10; st += Math.max(0, S.zoll - M.rimBase) * 2;
   st += ({ kein: 0, seite: 6, rallye: 9, flammen: 12 })[S.dekor]; if (S.neon !== 'aus') st += 10; if (S.breitbau === 'ja') st += 14; st += ({ kein: 0, lippe: 3, fluegel: 7, gt: 11 })[S.heck];
   st += ({ kein: 0, lippe: 4, splitter: 7 })[S.lippe]; if (S.schweller === 'ja') st += 4; st += ({ kein: 0, street: 12, rallye: 12, attack: 14, breit: 16 })[S.bodykit] || 0; st += [0, 4, 7][S.toenung]; st += ({ kein: 0, schwarz: 2, tuning: 3, driftking: 4 })[S.blende] || 0; st += Math.max(0, -S.hoehe) / 6; st += ({ serie: 0, xenon: 3, boese: 5 })[S.licht];
-  if (S.rueck === 'smoke') st += 3; st += ({ serie: 0, hutze: 5, carbon: 7 })[S.haube]; if (S.aufl === 'kompressor' && !jet) st += 9; st += ({ serie: 0, sport: 2, doppel: 4, racing: 6, seite: 8 })[S.auspuff];
+  if (S.rueck === 'smoke') st += 3; st += ({ serie: 0, hutze: 5, carbon: 7 })[S.haube]; if (S.aufl === 'kompressor' && !jet) st += 9; st += ({ serie: 0, sport: 2, doppel: 4, racing: 6, seite: 8, straight: 9 })[S.auspuff];
   if (S.nummer !== '') st += 4; if (S.reifen === 'weiss' || S.reifen === 'offroad') st += 6; if (S.bremsen !== 'serie' && S.felge !== 'stahl' && S.felge !== 'aero') st += 4;
   if (S.farbe.toLowerCase() !== M.defColor) st += 4; if (jet) st += 15; if (S.fahrwerk === 'offroad') st += 6; if (S.stoss !== M.defStoss) st += 3;
   const style = Math.round(Math.min(100, st));
@@ -660,6 +660,7 @@ function drawExhaust(g, M, ox, sill, archR) {
     case 'sport': g.fillStyle = ch; g.fillRect(ex - 9, ey - 1, 11, 4); g.fillStyle = chh; g.fillRect(ex - 9, ey - 1, 11, 1); g.fillStyle = dk; g.fillRect(ex - 9, ey, 1, 2); em.push({ x: ex - 10, y: ey + 1, dx: -1, dy: 0 }); break;
     case 'doppel': g.fillStyle = shade(ch, -.2); g.fillRect(ex - 11, ey - 3, 9, 3); g.fillStyle = dk; g.fillRect(ex - 11, ey - 3, 1, 3); g.fillStyle = ch; g.fillRect(ex - 9, ey, 11, 3); g.fillStyle = chh; g.fillRect(ex - 9, ey, 11, 1); g.fillStyle = dk; g.fillRect(ex - 9, ey + 1, 1, 2); em.push({ x: ex - 12, y: ey - 2, dx: -1, dy: 0 }, { x: ex - 10, y: ey + 1, dx: -1, dy: 0 }); break;
     case 'racing': g.fillStyle = ch; g.fillRect(ex - 12, ey - 3, 14, 6); g.fillStyle = chh; g.fillRect(ex - 12, ey - 3, 14, 1); g.fillStyle = dk; g.fillRect(ex - 12, ey - 2, 2, 4); g.fillStyle = ENG.on ? '#ff7a2a' : '#333'; g.fillRect(ex - 12, ey - 1, 1, 2); em.push({ x: ex - 13, y: ey, dx: -1, dy: 0 }); break;
+    case 'straight': g.fillStyle = '#8b9097'; g.fillRect(ex - 17, ey - 1, 19, 4); g.fillStyle = '#b4b9c0'; g.fillRect(ex - 17, ey - 1, 19, 1); g.fillStyle = '#6a6fd8'; g.fillRect(ex - 17, ey - 1, 3, 4); g.fillStyle = '#d6a46a'; g.fillRect(ex - 14, ey - 1, 2, 4); g.fillStyle = dk; g.fillRect(ex - 17, ey, 1, 2); em.push({ x: ex - 18, y: ey + 1, dx: -1, dy: 0 }); break;
     case 'seite': { const sx = ox + M.rw + archR + 3, sy = sill - 2; g.fillStyle = ch; g.fillRect(sx, sy, 12, 4); g.fillStyle = chh; g.fillRect(sx, sy, 12, 1); g.fillStyle = dk; g.fillRect(sx, sy + 1, 1, 3); g.fillStyle = '#8b939c'; for (let i = 3; i < 12; i += 3) g.fillRect(sx + i, sy + 1, 1, 2); em.push({ x: sx - 1, y: sy + 2, dx: -.7, dy: .5 }); break; }
   }
   return em;
@@ -1006,7 +1007,8 @@ function renderFR(rear) {
     else if (S.auspuff === 'sport') tips = [[Math.round(hw * .55), 4]];
     else if (S.auspuff === 'doppel') tips = [[Math.round(hw * .42), 4], [Math.round(hw * .66), 4]];
     else if (S.auspuff === 'racing') tips = [[Math.round(hw * .5), 5]];
-    for (const [x, r] of tips) { circ(x, ey, r + 1.2, '#141518'); circ(x, ey, r, S.auspuff === 'serie' ? '#45484e' : ch); if (S.auspuff !== 'serie') rect(x - r + 1, ey + r - 1, 2 * r - 2, 1, '#eef2f6'); circ(x, ey, Math.max(1, r - 1.5), '#0b0b0d'); }
+    else if (S.auspuff === 'straight') tips = [[Math.round(hw * .5), 4]];
+    for (const [x, r] of tips) { circ(x, ey, r + 1.2, '#141518'); circ(x, ey, r, S.auspuff === 'serie' ? '#45484e' : S.auspuff === 'straight' ? '#6a6fd8' : ch); if (S.auspuff !== 'serie') rect(x - r + 1, ey + r - 1, 2 * r - 2, 1, '#eef2f6'); circ(x, ey, Math.max(1, r - 1.5), '#0b0b0d'); }
     if (S.motor === 'jet') { circ(0, s + 14, 10, '#2b2f35'); circ(0, s + 14, 8, '#5b626b'); circ(0, s + 14, 6, on ? '#ff9a2a' : '#15171a'); circ(0, s + 14, 3, on ? '#ffe9a8' : '#0b0b0d'); }
     GEO = { M, ox, sill, wcy, tireR, rimR: 0, archR, emit: tips.map(([x]) => ({ x: Math.round(W / 2 + x), y: GY - ey, dx: (x > 0 ? .3 : -.3), dy: -.4 })).concat(S.motor === 'jet' ? [{ x: Math.round(W / 2), y: GY - s - 14, dx: 0, dy: -.3 }] : []) };
     drawWing();
@@ -1046,8 +1048,12 @@ function initAudio() {
   A.tw = osc('sine'); A.twg = gain(0); A.tw.connect(A.twg); A.twg.connect(A.comp);
   A.js = noise(); A.jf = AC.createBiquadFilter(); A.jf.type = 'bandpass'; A.jf.Q.value = .7; A.jg = gain(0); A.js.connect(A.jf); A.jf.connect(A.jg); A.jg.connect(A.comp);
   A.hs = noise(); A.hf = AC.createBiquadFilter(); A.hf.type = 'highpass'; A.hf.frequency.value = 3500; A.hg = gain(0); A.hs.connect(A.hf); A.hf.connect(A.hg); A.hg.connect(A.comp);
+  // Diesel-Nageln: Rauschen, im Takt der Zündungen kurz aufgetastet
+  A.ds = noise(); A.df = AC.createBiquadFilter(); A.df.type = 'bandpass'; A.df.frequency.value = 2600; A.df.Q.value = 1.4; A.dgate = gain(0); A.dlvl = gain(0);
+  A.dlfo = osc('sawtooth'); A.dlfo.frequency.value = 28; { const c = new Float32Array(256); for (let i = 0; i < 256; i++) c[i] = (i / 255 * 2 - 1) > .72 ? 1 : 0; A.dpulse = AC.createWaveShaper(); A.dpulse.curve = c; }
+  A.dlfo.connect(A.dpulse); A.dpulse.connect(A.dgate.gain); A.ds.connect(A.df); A.df.connect(A.dgate); A.dgate.connect(A.dlvl); A.dlvl.connect(A.comp);
   A.ws = noise(); A.wf = AC.createBiquadFilter(); A.wf.type = 'lowpass'; A.wf.frequency.value = 700; A.wg = gain(0); A.ws.connect(A.wf); A.wf.connect(A.wg); A.wg.connect(A.master);
-  [A.o1, A.o2, A.o3, A.ns, A.lfo, A.tw, A.js, A.hs, A.ws].forEach(n => n.start());
+  [A.o1, A.o2, A.o3, A.ns, A.lfo, A.tw, A.js, A.hs, A.ws, A.ds, A.dlfo].forEach(n => n.start());
   A.curDist = -1;
 }
 function burst(freq, type, dur, gain, q = 1) {
@@ -1063,7 +1069,7 @@ function updateAudio() {
   if (E.cyl === 0) {
     A.eng.gain.setTargetAtTime(0, t, .05); A.lfoG.gain.setTargetAtTime(0, t, .05);
     A.jg.gain.setTargetAtTime(.2 + .45 * rpm / E.red, t, .1); A.jf.frequency.setTargetAtTime(300 + rpm * .35, t, .08);
-    A.tw.frequency.setTargetAtTime(900 + rpm * .45, t, .08); A.twg.gain.setTargetAtTime(.02 + .05 * rpm / E.red, t, .08); return;
+    A.tw.frequency.setTargetAtTime(900 + rpm * .45, t, .08); A.twg.gain.setTargetAtTime(.02 + .05 * rpm / E.red, t, .08); A.dlvl.gain.setTargetAtTime(0, t, .05); return;
   }
   A.jg.gain.setTargetAtTime(0, t, .05);
   const f = rpm / 60 * E.cyl / 2;
@@ -1071,24 +1077,27 @@ function updateAudio() {
   A.g3.gain.setTargetAtTime(E.cyl >= 8 ? .4 : .1, t, .1); A.nf.frequency.setTargetAtTime(f * 1.5 + 80, t, .03);
   const X = EXH[S.auspuff], dist = X.dist * (S.soft === 's3' ? 1.5 : 1);
   if (dist !== A.curDist) { A.shaper.curve = distCurve(dist); A.curDist = dist; }
-  A.lp.frequency.setTargetAtTime(X.cut * (1 + ENG.thr * 1.2) + rpm * .06, t, .03);
-  A.eng.gain.setTargetAtTime(X.gain * (.55 + .45 * ENG.thr) * (E.cyl >= 8 ? 1.1 : 1), t, .04);
+  A.lp.frequency.setTargetAtTime(E.diesel ? X.cut * .5 * (1 + ENG.thr * .8) + rpm * .04 : X.cut * (1 + ENG.thr * 1.2) + rpm * .06, t, .03);
+  A.eng.gain.setTargetAtTime(X.gain * (E.diesel ? .7 + .3 * ENG.thr : .55 + .45 * ENG.thr) * (E.cyl >= 8 ? 1.1 : 1), t, .04);
+  { const x = rpm / E.red, nag = E.diesel ? (.5 - .32 * Math.min(1, x * 1.6)) * (1 - .35 * ENG.thr) + .07 : 0; A.dlfo.frequency.setTargetAtTime(Math.max(5, rpm / 30), t, .02); A.dlvl.gain.setTargetAtTime(nag * .55, t, .05); }
   A.lfo.frequency.setTargetAtTime(f / (E.cyl >= 8 ? 4 : 2), t, .05); A.lfoG.gain.setTargetAtTime((E.cyl >= 8 ? .12 : .04) * (1 - ENG.thr * .7), t, .1);
   let tg = 0, tf = 0;
   if (S.aufl === 'turbo' || S.aufl === 'biturbo') { tg = .045 * ENG.boost; tf = 1600 + rpm * .9 + ENG.boost * 800; }
   else if (S.aufl === 'kompressor') { tg = .03 * (rpm / E.red); tf = rpm * 1.4; }
+  else if (E.diesel) { tg = .032 * ENG.boost; tf = 2300 + rpm * .6 + ENG.boost * 700; }
   A.twg.gain.setTargetAtTime(tg, t, .05); if (tf) A.tw.frequency.setTargetAtTime(tf, t, .03);
 }
 let _bz = 0;
 function buzz(ms) { const n = performance.now(); if (n - _bz < 140) return; _bz = n; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
-const popsOn = () => S.soft === 's2' || S.soft === 's3' || S.auspuff === 'racing' || S.auspuff === 'seite';
-const flamesOn = () => S.soft === 's3' || S.auspuff === 'racing';
+const popsOn = () => !ENGINES[S.motor].diesel && (S.soft === 's2' || S.soft === 's3' || S.auspuff === 'racing' || S.auspuff === 'seite' || S.auspuff === 'straight');
+const flamesOn = () => !ENGINES[S.motor].diesel && (S.soft === 's3' || S.auspuff === 'racing' || S.auspuff === 'straight');
 
 // ---------- particles ----------
 const PARTS = [];
 function spawn(type, x, y, vx, vy, life, size) { if (PARTS.length < 700) PARTS.push({ type, x, y, vx, vy, life, max: life, size }); }
+function sootBurst(n) { if (!GEO) return; for (const e of GEO.emit) if (!e.jet) for (let i = 0; i < n; i++) spawn('soot', e.x, e.y, e.dx * (20 + Math.random() * 40) + (Math.random() - .5) * 10, -4 - Math.random() * 8 + e.dy * 10, 1.2 + Math.random(), 2.5); }
 function flameBurst(n, blue) { if (!GEO) return; for (const e of GEO.emit) for (let i = 0; i < n; i++) spawn(blue ? 'nos' : 'fire', e.x, e.y, e.dx * (60 + Math.random() * 90) + (Math.random() - .5) * 15, e.dy * 60 + (Math.random() - .5) * 18, .1 + Math.random() * .14, 2 + Math.random() * 2); }
-function pop(lim) { burst(800 + Math.random() * 700, 'bandpass', .07, .7, .8); if (flamesOn() || (lim && S.soft !== 'serie')) flameBurst(5); }
+function pop(lim) { if (ENGINES[S.motor].diesel) { sootBurst(4); return; } burst(800 + Math.random() * 700, 'bandpass', .07, .7, .8); if (flamesOn() || (lim && S.soft !== 'serie')) flameBurst(5); }
 
 // ---------- Antrieb / Getriebe ----------
 const GBX = { serie: { n: 5, shift: .32 }, sport6: { n: 6, shift: .2 }, seq: { n: 6, shift: .07 } };
@@ -1190,6 +1199,7 @@ function updateEngine(dt) {
   if (ENG.on && GEO) {
     ENG.smokeT -= dt;
     if (ENG.smokeT <= 0) { ENG.smokeT = .14 - ENG.thr * .08; for (const e of GEO.emit) if (!e.jet) spawn('smoke', e.x, e.y, e.dx * (12 + Math.random() * 14 + ENG.thr * 30), -3 - Math.random() * 5 + e.dy * 10, 1 + Math.random(), 1.5); }
+    if (ENGINES[S.motor].diesel && ENG.thr > .5 && Math.random() < dt * 9) sootBurst(1);
     if (ENG.nosActive) flameBurst(2, true);
     if (jet) for (const e of GEO.emit) if (e.jet) for (let i = 0; i < 2 + ENG.thr * 4; i++) spawn('fire', e.x, e.y + (Math.random() - .5) * 6, -(80 + ENG.thr * 220) * (.6 + Math.random() * .5), (Math.random() - .5) * 14, .12 + Math.random() * .18, 2 + Math.random() * 3);
     if (DRV.trac && Math.random() < dt * 40) spawn('tire', GEO.ox + GEO.M.rw + (Math.random() - .5) * 12, GY - 2, -15 - Math.random() * 25, -8 - Math.random() * 10, 1.4 + Math.random(), 3);
@@ -1199,7 +1209,7 @@ function updateParticles(dt, px = 0) {
   for (let i = PARTS.length - 1; i >= 0; i--) {
     const p = PARTS[i]; p.life -= dt; if (p.life <= 0) { PARTS.splice(i, 1); continue; }
     p.x += p.vx * dt - px; p.y += p.vy * dt;
-    if (p.type === 'smoke' || p.type === 'tire') { p.vy -= (p.type === 'tire' ? 4 : 6) * dt; p.vx *= .985; p.size += dt * (p.type === 'tire' ? 9 : 4); }
+    if (p.type === 'smoke' || p.type === 'soot' || p.type === 'tire') { p.vy -= (p.type === 'tire' ? 4 : 6) * dt; p.vx *= .985; p.size += dt * (p.type === 'tire' ? 9 : 4); }
   }
 }
 function drawParticles() {
@@ -1207,6 +1217,7 @@ function drawParticles() {
     const f = p.life / p.max, t = 1 - f, s = Math.max(1, Math.round(p.size));
     let c, a = 1;
     if (p.type === 'smoke') { c = '#a3a1aa'; a = Math.round(f * .45 * 8) / 8; }
+    else if (p.type === 'soot') { c = '#232227'; a = Math.round(f * .7 * 8) / 8; }
     else if (p.type === 'tire') { c = '#dcdae0'; a = Math.round(f * .55 * 8) / 8; }
     else if (p.type === 'fire') c = t < .3 ? '#fff3a0' : t < .6 ? '#ffb020' : '#ff4a1a';
     else c = t < .3 ? '#e6f6ff' : t < .6 ? '#5aa0ff' : '#7a3cff';
