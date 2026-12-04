@@ -112,6 +112,80 @@ html.rot body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:10
  html:not(.rot) #hb{grid-area:hb}html:not(.rot) #br{grid-area:br}html:not(.rot) #gs{grid-area:gas}
  html:not(.rot) .pedal.sm{width:auto;height:70px}html:not(.rot) .pedal.gas{width:auto;height:92px}}
 @media(prefers-reduced-motion:reduce){#flash.go{animation-duration:.01s}}
+
+/* ===== Pixel-Look wie im Hauptspiel (Pixel Tuning Garage) ===== */
+@font-face{font-family:'Press Start 2P';src:url('fonts/PressStart2P-Regular.woff2') format('woff2');font-display:swap}
+:root{--bg:#120f17;--panel:#1d1824;--panel2:#262030;--line:#3a3148;--ink:#f1e9da;--mute:#9b8fa8;--hot:#ff4f6d;--gold:#ffcc3d;--acc2:#36e0d0;--ok:#7dff8a}
+html,body{font:20px/1.2 'VT323',ui-monospace,monospace;background:#000}
+*,*::before,*::after{border-radius:0!important}
+.screen{background:linear-gradient(180deg,rgba(18,15,23,.3) 0,rgba(18,15,23,.88) 55%)}
+h1{font:clamp(20px,4vw,38px)/1.35 'Press Start 2P',monospace;color:var(--gold);text-shadow:4px 4px 0 #a3261f;letter-spacing:1px}
+h1 i{transform:none;background:none;padding:0;margin-left:.35em;color:var(--hot);text-shadow:4px 4px 0 #5c130e}
+h2{font:13px/1.6 'Press Start 2P',monospace;color:var(--acc2);margin:10px 0 2px}
+h3{font:11px/1.6 'Press Start 2P',monospace;color:var(--gold)}
+.lead{font-size:20px;line-height:1.2;color:var(--mute);text-shadow:2px 2px 0 #000}
+.wallet{background:#0e1a10;border:3px solid #0d0a10;box-shadow:inset 0 0 0 2px #2c5a2c,4px 4px 0 #000a;padding:8px 12px}
+.wallet span{font:7px 'Press Start 2P',monospace;color:var(--ok);margin-bottom:6px}
+.wallet b{font:15px/1.2 'Press Start 2P',monospace;color:var(--ok)}
+.station,.carbox,.up,.result{background:rgba(29,24,36,.97);border:3px solid #0d0a10;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 #000a}
+.station canvas{border-bottom:3px solid #0d0a10}
+.station p,.up p,.result p{font-size:18px;line-height:1.15;color:var(--mute)}
+.result p b,.station p b{color:var(--ink);font-weight:normal}
+dl div{background:#120e17;border:2px solid var(--line);padding:6px 7px}
+dt{font:6px/1.4 'Press Start 2P',monospace;color:var(--mute);margin-bottom:4px}
+dd{font:10px 'Press Start 2P',monospace;color:var(--ink);font-weight:normal}
+.btn{font:9px/1.35 'Press Start 2P',monospace;min-height:42px;padding:0 12px;background:var(--panel2);border:3px solid #0d0a10;box-shadow:inset -3px -3px 0 #0007,inset 3px 3px 0 #ffffff14,3px 3px 0 #000a;color:var(--ink)}
+.btn:hover{background:#30283c}
+.btn:active{transform:translateY(2px);box-shadow:inset 3px 3px 0 #0007}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.btn.hot{background:#a3261f;box-shadow:inset 2px 2px 0 #d9473c,inset -2px -2px 0 #5c130e,3px 3px 0 #000a;color:#fff}
+.btn.hot:hover{background:#b8322a}
+.btn.gold{background:#2c5a2c;box-shadow:inset 2px 2px 0 #4f8f4f,inset -2px -2px 0 #163016,3px 3px 0 #000a;color:#fff}
+.btn.gold:hover{background:#357035}
+.btn.sel{background:#3a2f1c;color:var(--gold);border-color:var(--gold);box-shadow:none}
+.seg{background:#120e17;border:2px solid var(--line);padding:4px 4px 4px 10px;gap:4px}
+.seg span{font:7px 'Press Start 2P',monospace;color:var(--mute)}
+.seg .btn{min-height:34px;font-size:8px;padding:0 9px;box-shadow:inset -2px -2px 0 #0007,inset 2px 2px 0 #ffffff14}
+.seg .btn.sel{box-shadow:none}
+.help{font-size:17px;color:var(--mute)}
+kbd{font:7px 'Press Start 2P',monospace;border:2px solid var(--line);border-bottom-width:2px;background:#120e17;padding:2px 4px}
+.pips{gap:4px}.pips i{transform:none;width:20px;height:8px;background:#120e17;box-shadow:0 0 0 2px #0d0a10}.pips i.f{background:var(--gold)}
+.paint{border:3px solid #0d0a10;box-shadow:0 0 0 2px var(--line)}.paint.sel{border-color:#0d0a10;box-shadow:0 0 0 3px var(--gold)}
+.paint span{font-size:16px}
+.big{font:clamp(24px,5vw,44px)/1.3 'Press Start 2P',monospace;color:var(--gold);text-shadow:4px 4px 0 #a3261f}
+.lab{font:8px 'Press Start 2P',monospace!important;color:var(--acc2)!important;margin:12px 0 6px!important}
+.carbox canvas{image-rendering:pixelated}
+#toast{font:9px/1.6 'Press Start 2P',monospace;background:var(--panel2);color:var(--ink);border:2px solid var(--gold);box-shadow:4px 4px 0 #000;padding:10px 14px;max-width:90vw;text-align:center}
+/* HUD wie die Anzeigen im Hauptspiel */
+#hud{font-family:'Press Start 2P',monospace}
+.hbox{background:rgba(10,8,14,.86);border:2px solid var(--line);box-shadow:3px 3px 0 #000a;padding:7px 10px}
+.hbox span{font:7px/1.4 'Press Start 2P',monospace;color:var(--mute);margin-bottom:6px}
+.hbox b{font:17px/1 'Press Start 2P',monospace;color:var(--acc2)}
+#hS b{color:var(--gold)}
+#hStop{font-size:8px;min-height:34px}
+#hint,#race{font:8px/1.7 'Press Start 2P',monospace;background:rgba(10,8,14,.86);border:2px solid var(--line);box-shadow:3px 3px 0 #000a;padding:6px 10px;max-width:58vw}
+#hint{top:calc(max(12px,env(safe-area-inset-top)) + 64px)}#race{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}
+#combo{font:clamp(16px,3.4vw,30px)/1.4 'Press Start 2P',monospace;text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
+#combo small{font-size:clamp(8px,1.4vw,12px);margin-top:6px}
+#flash{font:clamp(14px,3vw,26px)/1.4 'Press Start 2P',monospace;text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
+#flash.good{color:var(--gold)}#flash.bad{color:var(--hot)}
+/* Cockpit unten: Pixel-Armaturen, Pedale und Schaltwippen wie in der Garage */
+#dash{background:#18131e;border-top:3px solid #0d0a10;box-shadow:inset 0 3px 0 var(--line),0 -6px 18px #000a}
+#dcv{image-rendering:pixelated;image-rendering:crisp-edges}
+button{font-family:inherit}
+.up h3{font-size:11px}
+.paint span{font:16px 'VT323',monospace;bottom:-22px}
+.paddle{font:16px 'Press Start 2P',monospace;color:#fff;background:linear-gradient(#6b727b,#3a3f47);border:3px solid #0d0a10;box-shadow:inset 2px 2px 0 #9aa3ad,inset -2px -2px 0 #23262c}
+#pm,#pp{transform:none}
+.paddle.on{background:linear-gradient(#4a5058,#2a2e34);box-shadow:inset 2px 2px 0 #23262c;transform:translateY(2px)!important}
+.pedal{background:repeating-linear-gradient(0deg,#2a2d33 0 5px,#4b515a 5px 9px);border:3px solid #0d0a10;box-shadow:inset 3px 3px 0 #87909b,inset -3px -3px 0 #16181c,0 5px 0 #0d0a10;transform-origin:50% 100%}
+.pedal::before{display:none}
+.pedal span{font:7px 'Press Start 2P',monospace;color:#fff;text-shadow:2px 2px 0 #000;letter-spacing:0;bottom:6px}
+.pedal.sm{background:repeating-linear-gradient(90deg,#2a2d33 0 5px,#4b515a 5px 9px)}
+.pedal.gas{transform:none}
+.pedal.on,.pedal.gas.on{transform:perspective(240px) rotateX(30deg) translateY(3px);filter:brightness(.8);box-shadow:inset 3px 3px 0 #87909b,inset -3px -3px 0 #16181c}
+.steer button{border:3px solid #0d0a10;background:rgba(18,15,23,.8);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 #000a;font:16px 'Press Start 2P',monospace;color:#fff}
+.steer button.on{background:#3a2f1c;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
 </style></head><body>
 <canvas id="cv"></canvas>
 
@@ -187,7 +261,7 @@ html.rot body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:10
  <button class="pedal sm" id="hb" data-k="hb" aria-label="Handbremse"><span>HAND</span></button>
  <button class="pedal sm" id="br" data-k="b" aria-label="Bremse"><span>BREMSE</span></button>
  <button class="paddle" id="pm" data-sh="-1" aria-label="Runterschalten">−</button>
- <canvas id="dcv" width="1400" height="400" aria-label="Cockpit mit Gang-Anzeige, Drehzahlmesser und Tacho"></canvas>
+ <canvas id="dcv" width="280" height="80" aria-label="Cockpit mit Gang-Anzeige, Drehzahlmesser und Tacho"></canvas>
  <button class="paddle" id="pp" data-sh="1" aria-label="Hochschalten">+</button>
  <button class="pedal gas" id="gs" data-k="t" aria-label="Gas"><span>GAS</span></button>
 </div>
@@ -407,37 +481,39 @@ function gauge(g,cx,cy,r,val,max,step,lstep,lab,sub,red){
  g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.ellipse(cx,cy-r*.45,r*.72,r*.36,0,0,7);g.fill()}
 function lamp(g,x,y,w,h,t,on,col){rr(g,x,y,w,h,6);g.fillStyle=on?col:'#16181b';g.fill();if(on){g.shadowColor=col;g.shadowBlur=12;g.fill();g.shadowBlur=0}
  g.strokeStyle='#3a3f47';g.lineWidth=2;g.stroke();g.fillStyle=on?'#0b0c0e':'#4a4f57';g.font='17px "VT323",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w/2,y+h/2+1)}
+/* ---------- Cockpit im Pixel-Look (wie der Drehzahlmesser in der Garage) ---------- */
+const PF={ '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '011', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], 'A': ['010', '101', '111', '101', '101'], 'E': ['111', '100', '110', '100', '111'], 'G': ['011', '100', '101', '101', '011'], 'H': ['101', '101', '111', '101', '101'], 'I': ['111', '010', '010', '010', '111'], 'K': ['101', '110', '100', '110', '101'], 'M': ['101', '111', '111', '101', '101'], 'N': ['110', '101', '101', '101', '101'], 'O': ['010', '101', '101', '101', '010'], 'P': ['110', '101', '110', '100', '100'], 'R': ['110', '101', '110', '101', '101'], 'S': ['011', '100', '010', '001', '110'], 'T': ['111', '010', '010', '010', '010'], 'U': ['101', '101', '101', '101', '111'], 'W': ['101', '101', '111', '111', '101'], '+': ['000', '010', '111', '010', '000'], 'D': ['110', '101', '101', '101', '110'], 'B': ['110', '101', '110', '101', '110'], 'C': ['011', '100', '100', '100', '011'], 'L': ['100', '100', '100', '100', '111'], 'X': ['101', '101', '010', '101', '101'], 'Z': ['111', '001', '010', '100', '111'], 'F': ['111', '100', '110', '100', '100'], ':': ['000', '010', '000', '010', '000'], '/': ['001', '001', '010', '100', '100'], '.': ['000', '000', '000', '000', '010'], '-': ['000', '000', '111', '000', '000'] };
+function ptx(g,s,x,y,sc,col){g.fillStyle=col;let cx=Math.round(x);y=Math.round(y);for(const ch of s){const d=PF[ch];if(d)for(let r=0;r<5;r++)for(let k=0;k<3;k++)if(d[r][k]==='1')g.fillRect(cx+k*sc,y+r*sc,sc,sc);cx+=4*sc}}
+const ptxw=(s,sc)=>s.length*4*sc-sc;
+function pln(g,x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);g.fillStyle=c;const dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let e=dx+dy;for(let n=0;n<400;n++){g.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+function pdisc(g,cx,cy,r,col){g.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(Math.max(0,r*r-y*y+r*.8)));g.fillRect(cx-w,cy+y,w*2+1,1)}}
+function pbox(g,x,y,w,h,fill){g.fillStyle='#0d0a10';g.fillRect(x,y,w,h);g.fillStyle='#3a3148';g.fillRect(x+1,y+1,w-2,h-2);g.fillStyle=fill;g.fillRect(x+2,y+2,w-4,h-4)}
+function pgauge(g,cx,cy,r,val,max,step,red){
+ pdisc(g,cx,cy,r+3,'#0d0a10');pdisc(g,cx,cy,r+2,'#3a3148');pdisc(g,cx,cy,r,'#120e17');
+ const A=v=>Math.PI*.75+clamp(v/max,0,1.04)*Math.PI*1.5;
+ for(let i=0;i<=72;i++){const v=i/72*max,a=A(v);g.fillStyle=red!=null&&v>=red?'#a3263d':'#3a3148';g.fillRect(Math.round(cx+Math.cos(a)*(r-1)),Math.round(cy+Math.sin(a)*(r-1)),1,1)}
+ for(let v=0;v<=max+1e-6;v+=step){const a=A(v),c=Math.cos(a),s=Math.sin(a);pln(g,cx+c*(r-2),cy+s*(r-2),cx+c*(r-6),cy+s*(r-6),red!=null&&v>=red?'#ff4f6d':'#d8d0c0')}
+ const a=A(val);pln(g,cx,cy,cx+Math.cos(a)*(r-5),cy+Math.sin(a)*(r-5),'#ff4f6d');g.fillStyle='#d8d0c0';g.fillRect(cx-1,cy-1,3,3)}
 function drawDash(dt){
  const c=car,g=dg;if(!c)return;if(run&&run.warnT>0)run.warnT-=dt;
  const lim=c.gear>0&&c.rpm>.99,rv=clamp(c.rpm,0,1.05)*7.5+(lim?Math.sin(T*60)*.15:0),kmh=(c.sp||0)*.36;
  DN.rpm+=(rv-DN.rpm)*Math.min(1,dt*16);DN.v+=(kmh-DN.v)*Math.min(1,dt*10);
- g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,700,200);g.textAlign='center';g.textBaseline='middle';
+ g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,280,80);
  /* Gang */
- rr(g,4,20,104,160,10);g.fillStyle='rgba(0,0,0,.45)';g.fill();g.strokeStyle='#2c3036';g.lineWidth=2;g.stroke();
- const cur=GN(c.gear);['5','4','3','2','1','N','R'].forEach((n,i)=>{const y=30+i*19,o=i*1.6,act=n===cur;
-  g.globalAlpha=act?1:.25;g.fillStyle=n==='R'?'#ff3b2f':n==='N'?'#a8b4cc':'#2fb4e6';g.beginPath();g.moveTo(14+o,y);g.lineTo(46+o,y);g.lineTo(43+o,y+12);g.lineTo(11+o,y+12);g.fill();
-  if(act){g.fillStyle='#19c37d';g.fillRect(38+o,y,7,12)}});g.globalAlpha=1;
- g.fillStyle='#a8b4cc';g.font='19px "VT323",sans-serif';g.fillText('GANG',79,38);
- g.fillStyle=c.gear<0?'#ff3b2f':c.gear===0?'#a8b4cc':'#ffd23f';g.font='66px "VT323",sans-serif';g.fillText(cur,79,94);
- g.fillStyle='#6f7680';g.font='600 11px system-ui,sans-serif';g.fillText(c.auto?'AUTOMATIK':'SCHALTER',56,166);
- /* Instrumente */
- gauge(g,212,100,86,DN.rpm,8,1,1,'U/MIN','x1000',6.5);
- gauge(g,488,100,86,DN.v,260,20,40,'KM/H','',null);
- /* Mitte: Schaltlicht, Warndreieck, Digital */
- const sl=c.gear>0&&c.rpm>.9,slc=c.rpm>.97?'#ff3b2f':'#19c37d';
- g.fillStyle='#55595f';g.beginPath();g.arc(350,50,22,0,7);g.fill();
- let gr=g.createRadialGradient(345,44,2,350,50,18);gr.addColorStop(0,sl?'#fff':'#5a5456');gr.addColorStop(.35,sl?slc:'#3a3537');gr.addColorStop(1,sl?shade(slc,.5):'#141213');
- g.fillStyle=gr;if(sl){g.shadowColor=slc;g.shadowBlur=18}g.beginPath();g.arc(350,50,18,0,7);g.fill();g.shadowBlur=0;
- const hz=run&&run.warnT>0&&Math.sin(T*14)>0;g.lineJoin='round';g.lineWidth=3;g.strokeStyle=hz?'#ff3b2f':'#5a1d1a';
- g.beginPath();g.moveTo(350,88);g.lineTo(367,117);g.lineTo(333,117);g.closePath();if(hz){g.fillStyle='rgba(255,59,47,.25)';g.fill()}g.stroke();
- g.lineWidth=2;g.beginPath();g.moveTo(350,97);g.lineTo(359,112);g.lineTo(341,112);g.closePath();g.stroke();
- rr(g,298,138,104,46,6);g.fillStyle='#050607';g.fill();g.strokeStyle='#3a3f47';g.lineWidth=2;g.stroke();
- g.fillStyle='#f3efe6';g.font='40px "VT323",sans-serif';g.textAlign='right';g.fillText(String(Math.round(DN.v)),366,162);
- g.textAlign='left';g.font='14px "VT323",sans-serif';g.fillText('KM/H',369,170);
+ pbox(g,1,3,46,74,'#120e17');ptx(g,'GANG',24-ptxw('GANG',1)/2,8,1,'#9b8fa8');
+ const cur=GN(c.gear);ptx(g,cur,24-ptxw(cur,5)/2,22,5,c.gear<0?'#ff4f6d':c.gear===0?'#ffcc3d':'#36e0d0');
+ const md=c.auto?'AUTO':'MAN';ptx(g,md,24-ptxw(md,1)/2,64,1,'#9b8fa8');
+ /* Drehzahl und Tacho */
+ pgauge(g,86,42,31,DN.rpm,8,1,6.5);ptx(g,'RPM',86-ptxw('RPM',1)/2,52,1,'#9b8fa8');ptx(g,'X1000',86-ptxw('X1000',1)/2,59,1,'#5a5266');
+ pgauge(g,194,42,31,DN.v,260,20,null);const kv=String(Math.round(DN.v));ptx(g,kv,194-ptxw(kv,2)/2,49,2,'#f1e9da');ptx(g,'KM/H',194-ptxw('KM/H',1)/2,62,1,'#9b8fa8');
+ /* Mitte: Schaltlicht + Warndreieck */
+ const sl=c.gear>0&&c.rpm>.9,slc=c.rpm>.97?'#ff4f6d':'#4fd66a',blink=Math.floor(T*12)%2;
+ pdisc(g,140,15,7,'#0d0a10');pdisc(g,140,15,6,'#3a3148');pdisc(g,140,15,5,sl&&(c.rpm<=.97||blink)?slc:'#241c2c');if(sl){g.fillStyle='#ffffff';g.fillRect(138,13,2,2)}
+ const hz=run&&run.warnT>0&&Math.sin(T*14)>0,tc=hz?'#ff4f6d':'#5a2a3a';
+ pln(g,140,30,148,44,tc);pln(g,140,30,132,44,tc);pln(g,132,44,148,44,tc);g.fillStyle=tc;g.fillRect(140,35,1,5);g.fillRect(140,42,1,1);
  /* Warnleuchten */
- rr(g,594,20,102,160,10);g.fillStyle='rgba(0,0,0,.45)';g.fill();g.strokeStyle='#2c3036';g.lineWidth=2;g.stroke();
- lamp(g,599,28,92,30,'HAND',!!keys.hb,'#ff3b2f');lamp(g,599,66,92,30,'DRIFT',!!c.drift,'#ff9a1f');
- lamp(g,599,104,92,30,'LIMIT',lim,'#ff3b2f');lamp(g,599,142,92,30,run&&run.mult>1?'COMBO ×'+run.mult:'COMBO',!!(run&&run.combo>1),'#ffd23f')}
+ const L=[['HAND',!!keys.hb,'#ff4f6d'],['DRIFT',!!c.drift,'#ff9a3d'],['LIMIT',lim,'#ff4f6d'],[run&&run.mult>1?'COMBO X'+run.mult:'COMBO',!!(run&&run.combo>1),'#ffcc3d']];
+ L.forEach(([t,on,col],i)=>{const y=3+i*19;pbox(g,232,y,47,17,on?col:'#120e17');ptx(g,t,256-ptxw(t,1)/2,y+6,1,on?'#0d0a10':'#5a5266')})}
 loadFloor(3);placeCar(750,255,0,2);
 
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').classList.toggle('on',id==='hud');

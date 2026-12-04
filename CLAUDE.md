@@ -62,7 +62,8 @@ Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich b
 - Draufsicht statt Seitenansicht, eigene Physik (Driftwinkel, Combo ×5, Wandkuss), Cockpit unten (Gang, Drehzahl, Tacho, Pedale, Schaltwippen), Schalter oder Automatik.
 - Drei Stationen: **Parkhaus** (4 Ebenen, Freier Modus + Rennen gegen Bots), **Bergstraße** (endlos, Serpentinen, Abgrund, Leitplanken, Steigung), **Stadt** (Ampeln, Verkehr, Freier Modus + **Police Chase**).
 - Eigenes Drift-Tuning (Motor, Fahrwerk, Lenkwinkel, Lackierung) und eigener Speicherstand: `localStorage` `querstehen-v1` (Garage nutzt `ptg-build-v1`, nichts überschneidet sich).
-- Schrift VT323 lokal aus `fonts/`, keine externen Anfragen. Handy hochkant → Spiel dreht sich selbst ins Querformat.
+- **Gleicher Look wie die Garage:** Farben (`#120f17`, `#1d1824`, Linien `#3a3148`, Gelb `#ffcc3d`, Türkis `#36e0d0`), Überschriften und Knöpfe in „Press Start 2P“, Fließtext in VT323, eckige Kästen mit harten Schatten. Die Overrides stehen gesammelt am Ende des `<style>` („Pixel-Look wie im Hauptspiel“). Das Cockpit `#dcv` ist ein 280 × 80-Pixel-Canvas mit derselben 3×5-Schrift wie die Garage (`PF`, `ptx`, `pgauge`).
+- Schriften lokal aus `fonts/`, keine externen Anfragen. Handy hochkant → Spiel dreht sich selbst ins Querformat.
 - Ausführliches Spielkonzept: Claude-Projekt „auto drift spiel“ (`spielkonzept.md`).
 
 ## Regeln für die Arbeit
