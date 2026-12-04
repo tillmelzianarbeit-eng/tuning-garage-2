@@ -33,6 +33,16 @@ Weitere Dateien: `impressum.html`, `datenschutz.html` (teilen sich `legal.css`),
 - `sw.js` ist der Service Worker: **Netz zuerst**, Cache nur offline. Updates kommen also ohne Versionssprung an.
 - **Neue Datei, die offline gebraucht wird** (z. B. eine weitere `.html` oder Schrift): in `FILES` in `sw.js` eintragen und `CACHE` hochzählen (`ptg-v1` → `ptg-v2`).
 
+### Werkstatt-Modus (in `index.html`, Abschnitt „MODUS WERKSTATT“)
+
+Kundenautos reparieren und Geld verdienen. Erreichbar über den Knopf **WERKSTATT** oben rechts (`#btnWs`) und im Hauptmenü (`#smWs`); `MODE === 'ws'`.
+
+- Ablauf: Auftragsbuch (3 Angebote) → Auto fährt auf die Hebebühne → defekte Teile blinken **rot** am Auto und stehen in der Liste → Teil antippen → **REPARIEREN** (Ersatzteil wird sofort bezahlt, Fortschrittsbalken) → **AUFTRAG ABSCHLIESSEN** (Kunde zahlt Teile + Lohn + Trinkgeld) → Auto fährt raus, nächste Angebote.
+- Teile stehen in `WSPARTS` (Name, Teilepreis, Lohn, Satz für die Beschwerde). Wo ein Teil am Auto sitzt, berechnet `wsRect()` aus `GEO` und den Modelldaten (`head`, `tail`, `hood`, `exh`, `mirror`, Radpositionen). Neue Teile: Eintrag in `WSPARTS` **und** ein `case` in `wsRect()`.
+- Während der Werkstatt ist `S` das Kundenauto, das eigene Auto liegt in `WS.saved` und kommt beim Verlassen zurück (`wsEnter()` / `wsLeave()` in `setMode`). In dieser Zeit nie `save()`/`changed()` aufrufen.
+- Eigener Speicherstand: `localStorage` `ptg-werkstatt-v1` (Kontostand, erledigte Aufträge, laufender Auftrag).
+- Linke Seitenleiste `#wsPanel`, Steuerung für Fahren (Pedale, Start) ist im Modus ausgeblendet.
+
 ### Drift-Modus (`drift.html`)
 
 Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich beide nicht in `index.html` in die Quere kommen). Erreichbar über den Knopf **DRIFT** oben rechts in der Garage (`#btnDrift`), zurück über „◀ Garage“.
@@ -71,4 +81,5 @@ Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich b
 - Kommen neue Dienste dazu (Analytics, Online-Speicher, Bestenliste, externe Bibliotheken), muss `datenschutz.html` angepasst werden
 - Weitere Basisautos (Vorbilder: alte Autos wie Twingo 1, Passat 3BG)
 - Foto-Import weiter verbessern
+- Werkstatt: verdientes Geld mit dem Tuning verbinden (Teile im Werkzeugkasten vom Konto bezahlen), Diagnose-Schritt, Zeitdruck/Bewertungen
 - …
