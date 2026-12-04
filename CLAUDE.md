@@ -59,7 +59,8 @@ Kundenautos reparieren und Geld verdienen. Erreichbar über den Knopf **WERKSTAT
 
 Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich beide nicht in `index.html` in die Quere kommen). Erreichbar über den Knopf **DRIFT** oben rechts in der Garage (`#btnDrift`), zurück über „◀ Garage“.
 
-- Draufsicht statt Seitenansicht, eigene Physik (Driftwinkel, Combo ×5, Wandkuss), Cockpit unten (Gang, Drehzahl, Tacho, Pedale, Schaltwippen), Schalter oder Automatik.
+- Draufsicht statt Seitenansicht, eigene Physik (Driftwinkel, Combo ×5, Wandkuss), Cockpit unten (Gang, Drehzahl, Tacho, Pedale, Schaltwippen), Getriebe: Schalter, Automatik oder **Drift-Gang**.
+- **Drift-Gang „D“** (`S.tr === 'drift'`, `car.dg`): Das Auto gibt selbst Gas und hält das Drift-Tempo `DGV()` (235 + 15 je Motorstufe, höchstens 3. Gang intern). Gaspedal und Schaltwippen sind ausgeblendet, das große Bremspedal sitzt an Stelle des Gaspedals (`dashTr()`). Rückwärts erst, wenn man im Stand 0,7 s auf der Bremse bleibt.
 - Drei Stationen: **Parkhaus** (4 Ebenen, Freier Modus + Rennen gegen Bots), **Bergstraße** (endlos, Serpentinen, Abgrund, Leitplanken, Steigung), **Stadt** (Ampeln, Verkehr, Freier Modus + **Police Chase**).
 - Eigenes Drift-Tuning (Motor, Fahrwerk, Lenkwinkel, Lackierung) und eigener Speicherstand: `localStorage` `querstehen-v1` (Garage nutzt `ptg-build-v1`).
 - **Konto ist gemeinsam mit der Garage:** `S.money` in `drift.html` ist ein Getter/Setter auf `geld` in `ptg-werkstatt-v1`. Drift-Gewinne landen also im Teilestore-Konto und Drift-Tuning wird von dort bezahlt. Alte Drift-Guthaben wurden einmalig übertragen (Merker `S.konto`). `index.html` liest das Konto nach der Rückkehr aus dem Browser-Cache neu ein (`pageshow`).

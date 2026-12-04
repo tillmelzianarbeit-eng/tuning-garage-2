@@ -109,7 +109,7 @@ html.rot body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:10
  html:not(.rot) .steer{grid-area:st;position:static;justify-content:space-between;gap:6px}
  html:not(.rot) .steer button{width:auto;flex:1;height:64px;border-radius:12px}
  html:not(.rot) #pm,html:not(.rot) #pp{margin:0;height:56px;width:auto}html:not(.rot) #pm{grid-area:pm}html:not(.rot) #pp{grid-area:pp}
- html:not(.rot) #hb{grid-area:hb}html:not(.rot) #br{grid-area:br}html:not(.rot) #gs{grid-area:gas}
+ html:not(.rot) #hb{grid-area:hb}html:not(.rot) #br{grid-area:br}html:not(.rot) #gs{grid-area:gas}html:not(.rot) #dash.dg #br{grid-area:gas}
  html:not(.rot) .pedal.sm{width:auto;height:70px}html:not(.rot) .pedal.gas{width:auto;height:92px}}
 @media(prefers-reduced-motion:reduce){#flash.go{animation-duration:.01s}}
 
@@ -186,6 +186,7 @@ button{font-family:inherit}
 .pedal.on,.pedal.gas.on{transform:perspective(240px) rotateX(30deg) translateY(3px);filter:brightness(.8);box-shadow:inset 3px 3px 0 #87909b,inset -3px -3px 0 #16181c}
 .steer button{border:3px solid #0d0a10;background:rgba(18,15,23,.8);box-shadow:inset 0 0 0 2px var(--line),3px 3px 0 #000a;font:16px 'Press Start 2P',monospace;color:#fff}
 .steer button.on{background:#3a2f1c;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+#dash.dg #gs,#dash.dg .paddle{display:none}
 </style></head><body>
 <canvas id="cv"></canvas>
 
@@ -243,7 +244,7 @@ button{font-family:inherit}
 <section id="setup" class="screen"><div class="spacer"></div><div class="wrap"><div class="result setup">
   <h2 id="setTitle">Driften gegen Bots</h2>
   <div id="diffRow"><p class="lab">Schwierigkeit</p><div class="btns"><div class="seg"><button class="btn" data-diff="leicht">Leicht</button><button class="btn" data-diff="mittel">Mittel</button><button class="btn" data-diff="schwer">Schwer</button></div></div><p class="help" id="diffInfo"></p></div>
-  <p class="lab">Getriebe</p><div class="btns"><div class="seg"><button class="btn" data-tr="manual">Schalter</button><button class="btn" data-tr="auto">Automatik</button></div></div>
+  <p class="lab">Getriebe</p><div class="btns"><div class="seg"><button class="btn" data-tr="manual">Schalter</button><button class="btn" data-tr="auto">Automatik</button><button class="btn" data-tr="drift">Drift-Gang</button></div></div>
   <p class="help" id="trInfo"></p>
   <div class="btns" style="margin-top:8px"><button class="btn hot" id="setGo">Rennen starten</button><button class="btn" id="setBack">Zurück</button></div>
 </div></div></section>
@@ -462,8 +463,12 @@ function drawArt(){
 let mode='menu',fl=null,floorI=3,bg,gctx,solids,cones,people,car,run=null,trans=null,parts=[],T=0,camx=0,camy=0;
 const keys={};
 function loadFloor(i){floorI=i;fl=buildFloor(i);bg=fl.cv;gctx=fl.g;solids=fl.solids;cones=fl.cones;people=fl.people;parts=[]}
-function placeCar(x,y,h,gear=1){car={x,y,h,vx:0,vy:0,steer:0,rl:null,rr:null,brake:0,gear,rpm:.12};camx=x;camy=y}
+function placeCar(x,y,h,gear=1){car={x,y,h,vx:0,vy:0,steer:0,rl:null,rr:null,brake:0,gear,rpm:.12,auto:S.tr!=='manual',dg:S.tr==='drift'};camx=x;camy=y}
+const DGV=()=>235+S.lv.motor*15; /* Zieltempo im Drift-Gang */
 const GM=[.28,.45,.63,.82,1],GA=[1.55,1.28,1,.8,.62],GN=g=>g<0?'R':g===0?'N':String(g);
+/* Cockpit je Getriebe: im Drift-Gang verschwinden Gaspedal und Schaltwippen, die Bremse sitzt groß an Stelle des Gaspedals */
+function dashTr(){const dg=!!(car&&car.dg),br=$('#br');$('#dash').classList.toggle('dg',dg);br.classList.toggle('gas',dg);br.classList.toggle('sm',!dg);
+ (dg?$('#gs'):$('#hb')).after(br);$$('#dash .paddle').forEach(b=>b.disabled=!!(car&&car.auto))}
 function shift(d){if(mode!=='run'||!car||car.auto)return;const pb=$(`#dash [data-sh="${d}"]`);if(pb){pb.classList.add('on');setTimeout(()=>pb.classList.remove('on'),140)}const c=car,g=c.gear+d;if(g>5||g<-1)return;
  const vf=c.vx*Math.cos(c.h)+c.vy*Math.sin(c.h),maxV=470+S.lv.motor*45;
  if(g===-1&&vf>30)return flash('Erst anhalten!','bad');
@@ -513,8 +518,8 @@ function drawDash(dt){
  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,280,80);
  /* Gang */
  pbox(g,1,3,46,74,'#120e17');ptx(g,'GANG',24-ptxw('GANG',1)/2,8,1,'#9b8fa8');
- const cur=GN(c.gear);ptx(g,cur,24-ptxw(cur,5)/2,22,5,c.gear<0?'#ff4f6d':c.gear===0?'#ffcc3d':'#36e0d0');
- const md=c.auto?'AUTO':'MAN';ptx(g,md,24-ptxw(md,1)/2,64,1,'#9b8fa8');
+ const cur=c.dg&&c.gear>0?'D':GN(c.gear);ptx(g,cur,24-ptxw(cur,5)/2,22,5,c.gear<0?'#ff4f6d':c.gear===0?'#ffcc3d':'#36e0d0');
+ const md=c.dg?'DRIFT':c.auto?'AUTO':'MAN';ptx(g,md,24-ptxw(md,1)/2,64,1,'#9b8fa8');
  /* Drehzahl und Tacho */
  pgauge(g,86,42,31,DN.rpm,8,1,6.5);ptx(g,'RPM',86-ptxw('RPM',1)/2,52,1,'#9b8fa8');ptx(g,'X1000',86-ptxw('X1000',1)/2,59,1,'#5a5266');
  pgauge(g,194,42,31,DN.v,260,20,null);const kv=String(Math.round(DN.v));ptx(g,kv,194-ptxw(kv,2)/2,49,2,'#f1e9da');ptx(g,'KM/H',194-ptxw('KM/H',1)/2,62,1,'#9b8fa8');
@@ -577,10 +582,10 @@ function updateBot(dt){const b=bot;if(b.done)return;const D=b.D;let P=b.floor?pa
 }
 function trackPlayer(){if(!bot)return;const P=floorI?paths.p1:paths.p0;let best=1e18,bi=run.pi;
  for(let i=Math.max(0,run.pi-20);i<Math.min(P.n,run.pi+80);i++){const d=(P.x[i]-car.x)**2+(P.y[i]-car.y)**2;if(d<best){best=d;bi=i}}run.pi=bi;run.prog=floorI+bi/P.n}
-function startRun(){if(S.mode==='berg')return startBerg();if(S.mode==='city'||S.mode==='police')return startCity();const bm=S.mode==='bot';$('#hStop').textContent='Abbrechen (Esc)';loadFloor(0);placeCar(START[0],bm?560:START[1],START[2]);car.auto=S.tr==='auto';
+function startRun(){if(S.mode==='berg')return startBerg();if(S.mode==='city'||S.mode==='police')return startCity();const bm=S.mode==='bot';$('#hStop').textContent='Abbrechen (Esc)';loadFloor(0);placeCar(START[0],bm?560:START[1],START[2]);
  run={t:0,score:0,combo:0,mult:1,dt:0,idle:0,prox:false,best:0,cp:0,pi:0,prog:0,cd:bm?3.2:0,cdS:0};trans=null;mode='run';bot=bm?newBot():null;
- $('#race').style.display=bm?'':'none';$$('#dash .paddle').forEach(b=>b.disabled=car.auto);show('hud');
- if(!bm)flash(car.auto?'Automatik – nur Gas geben!':'1. Gang – E hoch, Q runter','good')}
+ $('#race').style.display=bm?'':'none';dashTr();show('hud');
+ if(!bm)flash(car.dg?'Drift-Gang – nur lenken und bremsen!':car.auto?'Automatik – nur Gas geben!':'1. Gang – E hoch, Q runter','good')}
 function bank(){if(run.combo<1)return;const p=Math.round(run.combo);run.score+=p;run.best=Math.max(run.best,p);flash('+'+p.toLocaleString('de-DE'),'good');run.combo=0;run.dt=0;run.mult=1;run.idle=0}
 function lose(msg){run.warnT=1.4;if(run.combo>30)flash(msg+' Combo weg','bad');run.combo=0;run.dt=0;run.mult=1;run.idle=0}
 function goHub(){run=null;trans=null;bot=null;mode='menu';loadFloor(3);placeCar(750,255,0,2);renderHub();show('hub')}
@@ -592,7 +597,7 @@ function finish(){if(run&&run.berg)return finishBerg();if(run&&run.city)return f
  else{const rs=sc>(S.best.ph||0),rt=!S.best.pt||t<S.best.pt;if(rs)S.best.ph=sc;if(rt)S.best.pt=t;recs=(rt?' · <b style="color:var(--gold)">Neue Bestzeit!</b>':'')+(rs?' · <b style="color:var(--gold)">Neuer Punkterekord!</b>':'')}
  S.money+=earn;save();
  $('#overBody').innerHTML=`<h2>${head}</h2><p class="big">${sc.toLocaleString('de-DE')} Punkte</p>${extra}
-  <p>Zeit: <b>${fmtT(t)}</b> · ${car.auto?'Automatik':'Schalter'} · Beste Combo: ${run.best.toLocaleString('de-DE')}${recs}</p>
+  <p>Zeit: <b>${fmtT(t)}</b> · ${car.dg?'Drift-Gang':car.auto?'Automatik':'Schalter'} · Beste Combo: ${run.best.toLocaleString('de-DE')}${recs}</p>
   <p>Auszahlung: <b style="color:var(--gold)">${eur(earn)}</b> (inkl. 300 € Zielprämie)</p>
   <div class="btns" style="margin-top:12px"><button class="btn hot" id="again">Nochmal</button><button class="btn" id="home">Zum Menü</button></div>`;
  show('over');$('#again').onclick=startRun;$('#home').onclick=goHub;
@@ -616,17 +621,19 @@ function collide(){
 function simulate(dt,inp){
  const c=car,L=S.lv,fx=Math.cos(c.h),fy=Math.sin(c.h),rx=-fy,ry=fx;
  let vf=c.vx*fx+c.vy*fy,vr=c.vx*rx+c.vy*ry;const sp=Math.hypot(c.vx,c.vy);
- if(c.auto){if(c.gear===-1){if(inp.t)c.gear=1;else if(inp.b)inp={...inp,t:true,b:false}}else if(inp.b&&!inp.t&&vf<8)c.gear=-1}
+ /* Drift-Gang: Auto gibt von selbst Gas und hält das ideale Drift-Tempo, nur die Bremse wird gedrückt */
+ if(c.dg){inp={...inp,t:!inp.b};c.stT=inp.b&&c.gear>0&&Math.abs(vf)<8?(c.stT||0)+dt:0}
+ if(c.auto){if(c.gear===-1){if(inp.t)c.gear=1;else if(inp.b)inp={...inp,t:true,b:false}}else if(inp.b&&!inp.t&&vf<8&&(!c.dg||c.stT>.7))c.gear=-1}
  const maxV=470+L.motor*45,acc=420+L.motor*70,G=c.gear;let rpm=.12;
  if(G>0){const gm=maxV*GM[G-1];rpm=Math.max(.12,Math.abs(vf)/gm);
-  if(inp.t&&vf<gm){let a=acc*GA[G-1];if(G>=3)a*=clamp(.3+rpm*1.1,.3,1);vf+=a*dt}
+  if(inp.t&&vf<gm){let a=acc*GA[G-1];if(G>=3)a*=clamp(.3+rpm*1.1,.3,1);if(c.dg)a*=clamp((DGV()-vf)/40,0,1);vf+=a*dt}
   if(!inp.t)vf*=1-(.15+(5-G)*.12)*dt;
   if(vf>gm*1.02)vf-=(vf-gm)*3*dt}
  else if(G===-1){rpm=Math.max(.12,-vf/170);if(inp.t&&vf>-170)vf-=320*dt;if(!inp.t)vf*=1-.5*dt}
  else rpm=inp.t?Math.min(1.05,c.rpm+dt*2.5):Math.max(.12,c.rpm-dt*1.5);
  if(inp.b)vf-=Math.sign(vf)*Math.min(Math.abs(vf),700*dt);
- vf*=1-.3*dt;c.rpm=rpm;
- if(c.auto&&c.gear>0){c.shT=(c.shT||0)-dt;if(c.shT<=0){if(rpm>.96&&c.gear<5&&inp.t){c.gear++;c.shT=.35}else if(c.gear>1&&Math.abs(vf)/(maxV*GM[c.gear-2])<.78&&(rpm<.5||inp.b)){c.gear--;c.shT=.35}}}
+ vf*=1-.3*dt;if(c.dg&&vf>DGV())vf-=(vf-DGV())*3*dt;c.rpm=rpm;
+ if(c.auto&&c.gear>0){c.shT=(c.shT||0)-dt;if(c.shT<=0){if(rpm>.96&&c.gear<(c.dg?3:5)&&inp.t){c.gear++;c.shT=.35}else if(c.gear>1&&Math.abs(vf)/(maxV*GM[c.gear-2])<.78&&(rpm<.5||inp.b)){c.gear--;c.shT=.35}}}
  let g=(7+L.grip*1.1)*(run&&run.berg?.92:1);const slip=Math.abs(vr)/(Math.abs(vf)+30);
  if(slip>.35)g*=.32-L.grip*.02;
  if(inp.hb){g*=.15;vf*=1-1.1*dt}
@@ -764,9 +771,9 @@ function bergFall(dt){const f=run.fall;f.t+=dt;car.x+=car.vx*dt;car.y+=car.vy*dt
  if(f.t>1.1){if(run.falls>=3)return finish();const T=BT,i=Math.max(run.ti0,run.ti-10),au=car.auto;placeCar(T.X[i],T.Y[i],T.H[i],1);car.auto=au;run.fall=null;run.ti=i;flash('Weiter geht’s!','lvl')}}
 const bergM=()=>Math.round((run.maxTi-run.ti0)*BDS/10);
 function startBerg(){BT=newBerg();bergGen(BT,-3000);bChunks=new Map();skids=[];gctx=SKID;solids=[];cones=[];people=[];parts=[];bot=null;trans=null;
- const i0=idxForY(BT,0);placeCar(BT.X[i0],BT.Y[i0],-Math.PI/2);car.auto=S.tr==='auto';
+ const i0=idxForY(BT,0);placeCar(BT.X[i0],BT.Y[i0],-Math.PI/2);
  run={t:0,score:0,combo:0,mult:1,dt:0,idle:0,prox:false,best:0,cp:0,pi:0,prog:0,cd:0,cdS:0,berg:1,ti:i0,ti0:i0,maxTi:i0,falls:0,fall:null};mode='run';
- $('#race').style.display='';$('#lvl').textContent='Bergstraße';$('#hStop').textContent='Beenden & kassieren (Esc)';show('hud');$$('#dash .paddle').forEach(b=>b.disabled=car.auto);
+ $('#race').style.display='';$('#lvl').textContent='Bergstraße';$('#hStop').textContent='Beenden & kassieren (Esc)';show('hud');dashTr();
  flash('Bergstraße – so weit du kommst!','good')}
 function finishBerg(){mode='over';for(const k in keys)keys[k]=false;bank();
  const sc=run.score,t=run.t,m=bergM(),earn=Math.round(sc/25)+Math.round(m/5),rs=sc>(S.best.bs||0),rd=m>(S.best.bd||0);
@@ -889,9 +896,9 @@ function updateCity(dt){city.t+=dt;const sp=Math.hypot(car.vx,car.vy);
  if(sp>80){const q=Math.abs(car.vx)>Math.abs(car.vy)?(car.vx>0?0:2):(car.vy>0?1:3);if(run.q==null)run.q=q;else if(q!==run.q){run.qt+=dt;if(run.qt>.3){if(pol&&(q-run.q+4)%2===1){pol.turns++;if(pol.turns<2)flash('Noch eine Kurve!','lvl')}run.q=q;run.qt=0}}else run.qt=0}
  if(pol)updatePolice(dt,sp)}
 function startCity(){if(!city)city=buildCity();city.t=0;pol=null;gctx=SKID;skids=[];solids=city.solids;cones=[];people=[];parts=[];bot=null;trans=null;
- placeCar(csx(1)+CS/4,(csy(2)+csy(3))/2,-Math.PI/2);car.auto=S.tr==='auto';spawnTraffic();
+ placeCar(csx(1)+CS/4,(csy(2)+csy(3))/2,-Math.PI/2);spawnTraffic();
  run={t:0,score:0,combo:0,mult:1,dt:0,idle:0,prox:false,best:0,cp:0,pi:0,prog:0,cd:0,cdS:0,city:1,police:S.mode==='police',q:null,qt:0,box:null,reds:0,escapes:0,busted:0,fines:0,chases:0};mode='run';
- $('#race').style.display='';$('#lvl').textContent=run.police?'Stadt · Police Chase':'Stadt';$('#hStop').textContent='Beenden & kassieren (Esc)';show('hud');$$('#dash .paddle').forEach(b=>b.disabled=car.auto);
+ $('#race').style.display='';$('#lvl').textContent=run.police?'Stadt · Police Chase':'Stadt';$('#hStop').textContent='Beenden & kassieren (Esc)';show('hud');dashTr();
  flash(run.police?'Police Chase – wer über Rot fährt, wird gejagt!':'Stadt – Achtung, Gegenverkehr!','good')}
 function finishCity(){mode='over';for(const k in keys)keys[k]=false;bank();pol=null;
  const sc=run.score,t=run.t,earn=Math.max(-S.money,Math.round(sc/25)+run.escapes*150-run.fines),rs=sc>(S.best.cs||0);
@@ -995,7 +1002,7 @@ let last=performance.now(),hudT=0;
 function loop(now){
  const dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;let sp=0;
  if(mode==='run'){
-  if(run.cd>0){run.cd-=dt;const n=Math.ceil(run.cd);if(n!==run.cdS&&n>0&&n<=3){run.cdS=n;flash(String(n),'lvl')}if(run.cd<=0)flash(car.auto?'Los! (Automatik)':'Los! 1. Gang','good');car.vx=car.vy=0;sp=simulate(dt,{t:0,b:0,s:0,hb:0})}
+  if(run.cd>0){run.cd-=dt;const n=Math.ceil(run.cd);if(n!==run.cdS&&n>0&&n<=3){run.cdS=n;flash(String(n),'lvl')}if(run.cd<=0)flash(car.dg?'Los! (Drift-Gang)':car.auto?'Los! (Automatik)':'Los! 1. Gang','good');car.vx=car.vy=0;sp=simulate(dt,{t:0,b:0,s:0,hb:0})}
   else if(run.fall){bergFall(dt);run.t+=dt}
   else{sp=simulate(dt,{t:keys.t,b:keys.b,s:(keys.r?1:0)-(keys.l?1:0),hb:keys.hb});run.t+=dt;if(!run.berg&&!run.city)checkProgress();if(bot&&mode==='run'){updateBot(dt);trackPlayer()}if(run.city&&mode==='run')updateCity(dt);}
   if(trans){trans.t+=dt;if(trans.t>=.28&&!trans.sw){trans.sw=1;const v=Math.hypot(car.vx,car.vy),gr=car.gear;loadFloor(floorI+1);const au=car.auto;placeCar(...START,gr);car.auto=au;car.vy=-Math.max(160,v*.85);run.cp=0;run.pi=0;run.warn=0;run.idle=0;
@@ -1032,7 +1039,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 function openSetup(m){S.mode=m;save();$('#setTitle').textContent=m==='bot'?'Driften gegen Bots':m==='berg'?'Bergstraße':m==='city'?'Stadt – Freier Modus':m==='police'?'Stadt – Police Chase':'Freier Modus';$('#diffRow').style.display=m==='bot'?'':'none';renderSetup();show('setup')}
 function renderSetup(){$$('[data-diff]').forEach(b=>b.classList.toggle('sel',b.dataset.diff===S.diff));$$('[data-tr]').forEach(b=>b.classList.toggle('sel',b.dataset.tr===S.tr));
  const D=BOT[S.diff];$('#diffInfo').textContent=`Gegner: ${D.name} – ${S.diff==='leicht'?'fährt vorsichtig und patzt öfter':S.diff==='mittel'?'solide Linie, ab und zu ein Fehler':'fährt am Limit, macht keine Fehler'}. Siegprämie ${eur(D.prize)} · bisher ${S.wins[S.diff]||0} Siege.`;
- $('#trInfo').textContent=S.tr==='auto'?'Automatik: schaltet von allein – nur Gas geben. Bremse im Stand = rückwärts.':'Schalter: E/Shift hoch, Q/Strg runter (R · N · 1–5). Runterschalten mit Lenkeinschlag = Kupplungskick.';
+ $('#trInfo').textContent=S.tr==='drift'?'Drift-Gang D: Das Auto gibt selbst Gas und hält das perfekte Drift-Tempo. Du lenkst nur und bremst (Pedal rechts oder S/↓). Bremse im Stand = rückwärts.':S.tr==='auto'?'Automatik: schaltet von allein – nur Gas geben. Bremse im Stand = rückwärts.':'Schalter: E/Shift hoch, Q/Strg runter (R · N · 1–5). Runterschalten mit Lenkeinschlag = Kupplungskick.';
  $('#setGo').textContent=S.mode==='bot'?'Rennen starten':'Losfahren';fitScreen()}
 $('#setGo').onclick=startRun;$('#setBack').onclick=()=>{renderHub();show('hub')};
 $('#toGarage').onclick=()=>{renderGarage();show('garage')};
