@@ -48,9 +48,10 @@ Weitere Dateien: `impressum.html`, `datenschutz.html` (teilen sich `legal.css`),
 
 Kundenautos reparieren und Geld verdienen. Erreichbar über den Knopf **WERKSTATT** oben rechts (`#btnWs`) und im Hauptmenü (`#smWs`); `MODE === 'ws'`.
 
-- Ablauf: Auftragsbuch (3 Angebote) → Auto fährt auf die Hebebühne → defekte Teile blinken **rot** am Auto und stehen in der Liste → Teil antippen → **REPARIEREN** (Ersatzteil wird sofort bezahlt, Fortschrittsbalken) → **AUFTRAG ABSCHLIESSEN** (Kunde zahlt Teile + Lohn + Trinkgeld) → Auto fährt raus, nächste Angebote.
+- Ablauf: Auftragsbuch (3 Angebote) → Auto fährt auf die Hebebühne → defekte Teile blinken **rot** am Auto und stehen in der Liste → Teil antippen → **REPARIEREN** (Ersatzteil wird bezahlt, dann öffnet sich die Nahansicht und man repariert selbst) → **AUFTRAG ABSCHLIESSEN** (Kunde zahlt Teile + Lohn + Trinkgeld) → Auto fährt raus, nächste Angebote.
 - Teile stehen in `WSPARTS` (Name, Teilepreis, Lohn, Satz für die Beschwerde). Wo ein Teil am Auto sitzt, berechnet `wsRect()` aus `GEO` und den Modelldaten (`head`, `tail`, `hood`, `exh`, `mirror`, Radpositionen). Neue Teile: Eintrag in `WSPARTS` **und** ein `case` in `wsRect()`.
 - Während der Werkstatt ist `S` das Kundenauto, das eigene Auto liegt in `WS.saved` und kommt beim Verlassen zurück (`wsEnter()` / `wsLeave()` in `setMode`). In dieser Zeit nie `save()`/`changed()` aufrufen.
+- **Selbst reparieren** (Abschnitt „WERKSTATT: Reparieren als Mini-Spiel“, Overlay `#rp` mit eigenem Canvas 320 × 180): Jedes Teil hat in `RPLAN` eine Folge von Arbeitsschritten. Schritttypen: `lose`/`fest` (Schrauben mehrmals antippen), `raus` (altes Teil in die Schrottkiste ziehen), `rein` (neues Teil aus dem Karton einsetzen), `moment` (Drehmoment: im grünen Bereich tippen), `fuellen`/`spannen` (gedrückt halten, im grünen Bereich loslassen), `stecker`, `pole_ab`/`pole` (Batterie: erst Minus ab, richtig anklemmen), `ablass`/`warten`/`zu` (Öl). Fehler zählen in `WS.job.fehler` und kürzen das Trinkgeld (je Fehler −25 %). Neues Werkstatt-Teil: zusätzlich Eintrag in `RPLAN` (Zeichnung in `rpPart`, Größe in `RSPR`).
 - Eigener Speicherstand: `localStorage` `ptg-werkstatt-v1` (Kontostand, erledigte Aufträge, laufender Auftrag).
 - Linke Seitenleiste `#wsPanel`, Steuerung für Fahren (Pedale, Start) ist im Modus ausgeblendet.
 

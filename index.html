@@ -242,6 +242,18 @@ body.noscroll{overflow:hidden}
 .zbtn{min-width:54px;font:9px 'Press Start 2P',monospace;padding:10px 6px;background:var(--panel);border:2px solid var(--line);color:var(--txt)}
 .zbtn.on{border-color:var(--yel);background:#3a2f1c;color:var(--yel)}
 .lockinfo{color:var(--dim);font-size:16px;margin:6px 0 0}
+/* ===== Werkstatt: Reparatur-Nahansicht (Mini-Spiel) ===== */
+.rp{position:absolute;inset:0;z-index:36;background:#0e0b12;display:flex;flex-direction:column}
+.rpbar{display:flex;align-items:center;gap:12px;padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));padding-top:calc(8px + env(safe-area-inset-top));background:var(--panel);border-bottom:3px solid var(--line)}
+.rpbar b{font:10px 'Press Start 2P',monospace;color:#ff9a3d;font-weight:normal;flex:1}
+.rpbar span{font:8px 'Press Start 2P',monospace;color:var(--acc2)}
+.rpwrap{flex:1;min-height:0;position:relative}
+#rpc{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.rpmsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:10px 'Press Start 2P',monospace;padding:9px 12px;background:rgba(10,8,14,.92);border:2px solid currentColor;max-width:92%;text-align:center;line-height:1.5;pointer-events:none}
+.rpbtm{display:flex;align-items:center;gap:12px;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:var(--panel);border-top:3px solid var(--line)}
+.rpbtm p{margin:0;flex:1;font-size:19px;line-height:1.1}
+.rpbtm .wsbtn{min-width:150px;padding:16px 12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rpbtm .wsbtn.down{transform:translateY(2px);filter:brightness(1.2)}
 </style>
 </head>
 <body>
@@ -272,6 +284,11 @@ body.noscroll{overflow:hidden}
     <div class="mbody"><nav class="tabs" id="stTabs"></nav><section class="opts" id="stBody"></section></div>
   </aside>
   <aside id="wsPanel" class="wspanel" aria-label="Werkstatt"><div class="wshead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="6" fill="#0d0a10"/><rect x="10" y="1" width="4" height="4" fill="#c9d0d8"/><rect x="11" y="0" width="2" height="3" fill="#0d0a10"/><rect x="1" y="9" width="3" height="3" fill="#0d0a10"/><rect x="2" y="8" width="3" height="3" fill="#0d0a10"/><rect x="3" y="7" width="3" height="3" fill="#0d0a10"/><rect x="4" y="6" width="3" height="3" fill="#0d0a10"/><rect x="5" y="5" width="3" height="3" fill="#0d0a10"/><rect x="6" y="4" width="3" height="3" fill="#0d0a10"/><rect x="7" y="3" width="3" height="3" fill="#0d0a10"/><rect x="8" y="2" width="3" height="3" fill="#0d0a10"/><rect x="2" y="10" width="1" height="1" fill="#e9eef3"/><rect x="1" y="10" width="1" height="1" fill="#9aa3ad"/><rect x="3" y="9" width="1" height="1" fill="#e9eef3"/><rect x="2" y="9" width="1" height="1" fill="#9aa3ad"/><rect x="4" y="8" width="1" height="1" fill="#e9eef3"/><rect x="3" y="8" width="1" height="1" fill="#9aa3ad"/><rect x="5" y="7" width="1" height="1" fill="#e9eef3"/><rect x="4" y="7" width="1" height="1" fill="#9aa3ad"/><rect x="6" y="6" width="1" height="1" fill="#e9eef3"/><rect x="5" y="6" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="5" width="1" height="1" fill="#e9eef3"/><rect x="6" y="5" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="4" width="1" height="1" fill="#e9eef3"/><rect x="7" y="4" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#e9eef3"/><rect x="8" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="1" y="10" width="2" height="2" fill="#ff9a3d"/></svg><b>WERKSTATT</b><span id="wsGeld" class="wsgeld">500 €</span></div><div class="wsbody" id="wsBody"></div></aside>
+  <div id="rp" class="rp hidden" role="dialog" aria-label="Reparatur">
+    <div class="rpbar"><b id="rpTitle"></b><span id="rpStep"></span><button id="rpX" class="mclose" aria-label="Reparatur abbrechen">X</button></div>
+    <div class="rpwrap"><canvas id="rpc" width="320" height="180" aria-label="Nahansicht des Teils"></canvas><div id="rpMsg" class="rpmsg hidden"></div></div>
+    <div class="rpbtm"><p id="rpHint"></p><button id="rpAct" class="wsbtn rep hidden">ANZIEHEN</button></div>
+  </div>
   <div id="fade" class="fade"></div>
   <div id="rmenu" class="rmenu" hidden><div class="rbox"><h2>RENNSTRECKE</h2><button class="rbtn" id="rmFree"><b>FREIE FAHRT</b><span>Runden drehen und Zeiten jagen</span></button><button class="rbtn race" id="rmRace"><b>RENNEN GEGEN BOT</b><span>1 gegen 1 über 400 m mit Startampel – erst bei Grün losfahren!</span></button><div class="rdiff" id="rmDiff" role="group" aria-label="Schwierigkeit"><button data-d="0">LEICHT</button><button data-d="1" class="on">MITTEL</button><button data-d="2">SCHWER</button></div><button class="rcancel" id="rmCancel">Abbrechen</button></div></div>
   <div id="startmenu" class="smenu" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle"><div class="smbox">
@@ -1892,16 +1909,21 @@ function wsGeld(delta) {
   el.textContent = fmtEur(WS.geld); el.classList.remove('minus', 'plus'); void el.offsetWidth; el.classList.add(delta < 0 ? 'minus' : 'plus');
 }
 function wsRepair() {
-  const job = WS.job; if (!job || WS.rep || WS.phase !== 'work') return;
+  const job = WS.job; if (!job || WS.phase !== 'work' || RP.on) return;
   const d = job.defects.find(x => x.id === WS.sel); if (!d || d.ok) return;
-  const P = WSPARTS[d.id]; if (WS.geld < P.teile) { toast('Nicht genug Geld für das Ersatzteil (' + fmtEur(P.teile) + ').'); return; }
+  const P = WSPARTS[d.id];
+  if (!d.bought) { if (WS.geld < P.teile) { toast('Nicht genug Geld für das Ersatzteil (' + fmtEur(P.teile) + ').'); return; } wsGeld(-P.teile); d.bought = true; wsSave(); }
   initAudio(); if (AC && AC.state === 'suspended') AC.resume();
-  wsGeld(-P.teile); WS.rep = { id: d.id, t: 0, dur: 1.1 + P.lohn / 90, tick: 0 }; wsSave(); wsRender();
+  rpStart(d.id); wsRender();
+}
+function wsRepaired(id) {
+  const d = WS.job && WS.job.defects.find(x => x.id === id); if (!d) return;
+  d.ok = true; d.fx = 1.2; const nx = WS.job.defects.find(x => !x.ok); WS.sel = nx ? nx.id : null; wsSave(); wsRender();
 }
 function wsFinish() {
   const job = WS.job; if (!job || WS.phase !== 'work' || job.defects.some(d => !d.ok)) return;
-  const tip = Math.round((job.teile + job.lohn) * (.03 + Math.random() * .12) / 5) * 5, pay = job.teile + job.lohn + tip;
-  WS.done = { pay, tip, gewinn: job.lohn + tip, kunde: job.kunde };
+  const fehler = job.fehler || 0, tip = Math.round((job.teile + job.lohn) * (.04 + Math.random() * .12) * Math.max(0, 1 - fehler * .25) / 5) * 5, pay = job.teile + job.lohn + tip;
+  WS.done = { pay, tip, gewinn: job.lohn + tip, kunde: job.kunde, fehler };
   wsGeld(pay); WS.jobs++; WS.phase = 'down'; WS.t = 0; WS.sel = null; wsSave(); wsRender();
   if (AC) burst(4000, 'bandpass', .12, .35, 4);
 }
@@ -2001,7 +2023,7 @@ function wsRender() {
   if (WS.done && (WS.phase === 'down' || WS.phase === 'out')) {
     const d = WS.done;
     h = `<div class="wst">AUFTRAG ERLEDIGT</div><div class="wsq">Super, vielen Dank! Hier, stimmt so.</div>
-      <div class="wsbill"><div class="wsrow"><span>Rechnung</span><b>${fmtEur(d.pay - d.tip)}</b></div><div class="wsrow"><span>Trinkgeld</span><b>${fmtEur(d.tip)}</b></div><div class="wsrow tot"><span>Dein Gewinn</span><b>${fmtEur(d.gewinn)}</b></div></div>
+      <div class="wsbill"><div class="wsrow"><span>Rechnung</span><b>${fmtEur(d.pay - d.tip)}</b></div><div class="wsrow"><span>Trinkgeld${d.fehler ? ' (' + d.fehler + ' Fehler)' : ''}</span><b>${fmtEur(d.tip)}</b></div><div class="wsrow tot"><span>Dein Gewinn</span><b>${fmtEur(d.gewinn)}</b></div></div>
       <p class="wsnote">${esc(d.kunde)} fährt vom Hof. Der nächste Kunde wartet schon …</p>`;
   } else if (!WS.job) {
     h = `<div class="wst">AUFTRAGSBUCH · ${WS.jobs} ERLEDIGT</div>` + WS.offers.map((o, i) => `<div class="wsjob"><div class="wsrow"><b>${esc(o.kunde)}</b><span class="wslohn">bis ${fmtEur(o.lohn)} Lohn</span></div><div class="k">Auto: <span class="car">${carName(o.car)}</span></div><div class="wsq">„${esc(o.text)}“</div><button class="wsbtn" data-wsacc="${i}">ANNEHMEN</button></div>`).join('');
@@ -2010,7 +2032,7 @@ function wsRender() {
     h = `<div class="wst">AUFTRAG #${j.nr} · ${esc(j.kunde)}</div><div class="k" style="color:var(--dim)">${carName(j.car)}</div><div class="wsq">„${esc(j.text)}“</div>`;
     if (WS.phase === 'in' || WS.phase === 'lift') h += `<p class="wsnote">Das Auto fährt auf die Hebebühne …</p>`;
     else {
-      if (sel && !sel.ok) h += `<div class="wssel"><b>${P.name.toUpperCase()}</b><div class="wsrow"><span>Ersatzteil</span><span>${fmtEur(P.teile)}</span></div><div class="wsrow"><span>Arbeitslohn</span><span>${fmtEur(P.lohn)}</span></div>${WS.rep ? `<div class="wsbar"><i id="wsBar" style="width:0%"></i></div><p class="wsnote">Wird repariert …</p>` : `<button class="wsbtn rep" data-wsrep="1" ${WS.geld < P.teile ? 'disabled' : ''}>REPARIEREN</button>`}</div>`;
+      if (sel && !sel.ok) h += `<div class="wssel"><b>${P.name.toUpperCase()}</b><div class="wsrow"><span>Ersatzteil</span><span>${fmtEur(P.teile)}</span></div><div class="wsrow"><span>Arbeitslohn</span><span>${fmtEur(P.lohn)}</span></div><p class="wsnote">${RPLAN[sel.id].steps.length} Arbeitsschritte, die du selbst machst. Fehler kosten Trinkgeld.</p><button class="wsbtn rep" data-wsrep="1" ${!sel.bought && WS.geld < P.teile ? 'disabled' : ''}>${sel.bought ? 'WEITER REPARIEREN' : 'REPARIEREN'}</button></div>`;
       else if (j.defects.some(d => !d.ok)) h += `<p class="wsnote">Tippe auf ein rot markiertes Teil am Auto oder in der Liste.</p>`;
       h += `<div class="wst">DEFEKTE TEILE</div><div class="wsparts">` + j.defects.map(d => `<button class="wspart ${d.ok ? 'ok' : ''} ${WS.sel === d.id ? 'sel' : ''}" data-wspart="${d.id}"><i></i><span>${WSPARTS[d.id].name}</span><em>${d.ok ? 'OK' : fmtEur(WSPARTS[d.id].teile)}</em></button>`).join('') + `</div>`;
       const all = j.defects.every(d => d.ok);
@@ -2147,6 +2169,223 @@ function initStore() {
   $('#invStore').addEventListener('click', () => openStore(true));
   $('#smParts').addEventListener('click', () => { $('#startmenu').hidden = true; dirty = true; openStore(true); });
   window.addEventListener('keydown', e => { if (e.code === 'Escape' && $('#game').classList.contains('store-open')) openStore(false); });
+}
+
+// ================= WERKSTATT: Reparieren als Mini-Spiel (Nahansicht #rp) =================
+// Jede Reparatur ist eine Folge von Arbeitsschritten (RPLAN). Der Spieler schraubt, zieht und füllt selbst.
+const RW = 320, RH = 180, SLOT = [160, 84], BIN = [42, 140], CRATE = [278, 140];
+const RSPR = { rad: [60, 60], belag: [36, 16], daempfer: [14, 56], topf: [62, 26], lampe: [40, 22], rueck: [36, 16], batt: [46, 30], kerze: [46, 28], riemen: [74, 40], filter: [24, 30], kuehler: [72, 40], kupplung: [50, 50], spiegel: [30, 20] };
+const RPLAN = {
+  reifen_v: { sp: 'rad', bolts: 5, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  reifen_h: { sp: 'rad', bolts: 5, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  bremse_v: { sp: 'belag', bolts: 2, steps: ['lose', 'raus', 'rein', 'fest'] },
+  bremse_h: { sp: 'belag', bolts: 2, steps: ['lose', 'raus', 'rein', 'fest'] },
+  daempfer_v: { sp: 'daempfer', bolts: 2, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  daempfer_h: { sp: 'daempfer', bolts: 2, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  auspuff: { sp: 'topf', bolts: 2, rust: 6, steps: ['lose', 'raus', 'rein', 'fest'] },
+  scheinwerfer: { sp: 'lampe', bolts: 3, steps: ['lose', 'raus', 'rein', 'stecker', 'fest'] },
+  ruecklicht: { sp: 'rueck', bolts: 2, steps: ['lose', 'raus', 'rein', 'stecker', 'fest'] },
+  batterie: { sp: 'batt', bolts: 0, steps: ['pole_ab', 'raus', 'rein', 'pole'] },
+  kerzen: { sp: 'kerze', bolts: 4, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  riemen: { sp: 'riemen', bolts: 1, steps: ['lose', 'raus', 'rein', 'spannen'] },
+  oel: { sp: 'filter', bolts: 0, steps: ['ablass', 'warten', 'raus', 'rein', 'zu', 'fuellen'] },
+  kuehler: { sp: 'kuehler', bolts: 4, steps: ['lose', 'raus', 'rein', 'fest', 'fuellen'] },
+  kupplung: { sp: 'kupplung', bolts: 6, rust: 4, steps: ['lose', 'raus', 'rein', 'fest', 'moment'] },
+  spiegel: { sp: 'spiegel', bolts: 3, steps: ['lose', 'raus', 'rein', 'fest'] }
+};
+const RTXT = {
+  lose: 'Schrauben lösen: tippe jede Schraube mehrmals an, bis sie draußen ist.',
+  fest: 'Schrauben festziehen: tippe jede gelb markierte Schraube mehrmals an.',
+  raus: 'Altes Teil abnehmen: zieh es links in die Schrottkiste.',
+  rein: 'Neues Teil einsetzen: zieh es aus dem Karton rechts an seinen Platz.',
+  moment: 'Drehmoment: tippe ANZIEHEN, wenn der Zeiger im grünen Bereich steht.',
+  stecker: 'Stecker einstecken: zieh den Stecker in die Buchse am Teil.',
+  pole_ab: 'Batterie abklemmen: erst den MINUS-Pol (schwarz) antippen, dann PLUS (rot).',
+  pole: 'Anklemmen: rotes Kabel an PLUS (+), schwarzes an MINUS (−) ziehen.',
+  ablass: 'Ölablassschraube unten öffnen: tippe sie mehrmals an.',
+  warten: 'Altöl läuft ab …',
+  zu: 'Ölablassschraube wieder zudrehen: tippe sie mehrmals an.',
+  fuellen: 'Auffüllen: EINFÜLLEN gedrückt halten und im grünen Bereich loslassen.',
+  spannen: 'Riemen spannen: SPANNEN gedrückt halten und im grünen Bereich loslassen.'
+};
+const RP = { on: false, id: null, plan: null, i: 0, st: null, part: null, bolts: [], drag: null, t: 0, fx: [], msg: '', msgT: 0, next: 0, fehler: 0, hold: false, lvl: 0, raf: 0 };
+let rpc, rg;
+function rpBoltPos(sp, n) {
+  const [cx, cy] = SLOT, [w, h] = RSPR[sp], P = [];
+  if (sp === 'rad') for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / n; P.push([cx + Math.cos(a) * 12, cy + Math.sin(a) * 12]); }
+  else if (sp === 'kupplung') for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n; P.push([cx + Math.cos(a) * 19, cy + Math.sin(a) * 19]); }
+  else if (sp === 'kerze') for (let i = 0; i < n; i++) P.push([cx - 18 + i * 12, cy - 8]);
+  else if (sp === 'riemen') P.push([cx + 22, cy + 8]);
+  else if (sp === 'daempfer') P.push([cx, cy - h / 2 + 4], [cx, cy + h / 2 - 4]);
+  else if (n === 2) P.push([cx - w / 2 + 4, cy], [cx + w / 2 - 4, cy]);
+  else if (n === 3) P.push([cx - w / 2 + 4, cy + h / 2 - 4], [cx + w / 2 - 4, cy + h / 2 - 4], [cx, cy - h / 2 + 3]);
+  else if (n === 4) P.push([cx - w / 2 + 4, cy - h / 2 + 4], [cx + w / 2 - 4, cy - h / 2 + 4], [cx - w / 2 + 4, cy + h / 2 - 4], [cx + w / 2 - 4, cy + h / 2 - 4]);
+  return P.slice(0, n);
+}
+function rpStart(id) {
+  const plan = RPLAN[id]; if (!plan) return false;
+  Object.assign(RP, { on: true, id, plan, i: -1, part: { st: 'old', x: SLOT[0], y: SLOT[1] }, nw: { st: 'crate', x: CRATE[0], y: CRATE[1] - 24 }, fx: [], msg: '', msgT: 0, fehler: 0, drag: null, t: 0, next: 0 });
+  RP.bolts = rpBoltPos(plan.sp, plan.bolts).map(([x, y]) => ({ x, y, in: true, turns: 0 }));
+  RP.drain = { x: SLOT[0], y: SLOT[1] + 34, in: true, turns: 0 };
+  RP.poles = { minus: true, plus: true }; RP.cab = null; RP.plug = null;
+  $('#rpTitle').textContent = WSPARTS[id].name.toUpperCase();
+  $('#rp').classList.remove('hidden');
+  rpNext(); cancelAnimationFrame(RP.raf); RP.last = performance.now(); RP.raf = requestAnimationFrame(rpLoop);
+  return true;
+}
+function rpNext() {
+  RP.i++; const st = RP.plan.steps[RP.i];
+  if (!st) { RP.st = 'fertig'; rpMsg('FERTIG!', '#7dff8a', 1.2); RP.next = 1.1; if (AC) burst(900, 'bandpass', .12, .45, 2); return; }
+  RP.st = st; RP.t = 0; RP.hold = false;
+  if (st === 'fest') RP.bolts.forEach(b => { b.in = false; b.turns = 0; });
+  if (st === 'zu') { RP.drain.in = false; RP.drain.turns = 0; }
+  if (st === 'fuellen' || st === 'spannen') RP.lvl = st === 'spannen' ? 0 : .15;
+  if (st === 'stecker') { const [w] = RSPR[RP.plan.sp]; RP.plug = { x: SLOT[0] + w / 2 + 34, y: SLOT[1] + 40, sx: SLOT[0] + w / 2 + 3, sy: SLOT[1], done: false }; }
+  if (st === 'pole') RP.cab = { red: { x: 200, y: 152, home: [200, 152], on: false }, black: { x: 120, y: 152, home: [120, 152], on: false } };
+  $('#rpStep').textContent = 'SCHRITT ' + (RP.i + 1) + '/' + RP.plan.steps.length;
+  $('#rpHint').textContent = RTXT[st];
+  const act = $('#rpAct'); const lab = { moment: 'ANZIEHEN', fuellen: 'EINFÜLLEN', spannen: 'SPANNEN' }[st];
+  act.classList.toggle('hidden', !lab); if (lab) act.textContent = lab;
+}
+function rpMsg(t, c = '#ffcc3d', d = 1.2) { RP.msgT = d; const el = $('#rpMsg'); el.textContent = t; el.style.color = c; el.classList.remove('hidden'); }
+function rpFehler(t) { RP.fehler++; if (WS.job) WS.job.fehler = (WS.job.fehler || 0) + 1; rpMsg(t, '#ff4f6d', 1.4); buzz(60); if (AC) burst(300, 'lowpass', .15, .4); }
+function rpSpark(x, y, n = 8, c) { for (let i = 0; i < n; i++) RP.fx.push({ x, y, vx: (Math.random() - .5) * 90, vy: -20 - Math.random() * 60, l: .3 + Math.random() * .3, c: c || (Math.random() < .5 ? '#ffe680' : '#ffb020') }); }
+function rpClose(done) {
+  RP.on = false; cancelAnimationFrame(RP.raf); $('#rp').classList.add('hidden'); $('#rpMsg').classList.add('hidden'); RP.msgT = 0;
+  if (done) wsRepaired(RP.id); else wsRender();
+}
+function rpXY(e) { const r = rpc.getBoundingClientRect(), sc = Math.min(r.width / RW, r.height / RH), x0 = r.left + (r.width - RW * sc) / 2, y0 = r.top + (r.height - RH * sc) / 2; return [(e.clientX - x0) / sc, (e.clientY - y0) / sc]; }
+const near = (x, y, px, py, d) => Math.hypot(x - px, y - py) < d;
+function rpTurn(b, loosen) {
+  b.turns++; b.spin = .15; if (AC) burst(2400 + Math.random() * 1200, 'bandpass', .035, .3, 3); rpSpark(b.x, b.y, 2, '#c9d0d8');
+  if (b.turns >= (RP.plan.rust || 3)) { b.in = !loosen; b.turns = 0; if (AC) burst(loosen ? 1400 : 700, 'bandpass', .06, .35, 2); }
+}
+function rpDown(e) {
+  e.preventDefault(); if (!RP.on || RP.next > 0) return; const [x, y] = rpXY(e), st = RP.st;
+  try { rpc.setPointerCapture(e.pointerId); } catch (_) { }
+  if (st === 'lose' || st === 'fest') { const loosen = st === 'lose'; const b = RP.bolts.find(b => b.in === loosen && near(x, y, b.x, b.y, 12)); if (b) rpTurn(b, loosen); else if (RP.bolts.some(b => b.in === loosen)) rpMsg('Tippe auf die markierten Schrauben', '#ffcc3d', .8); }
+  else if (st === 'ablass' || st === 'zu') { const d = RP.drain; if (near(x, y, d.x, d.y, 13) && d.in === (st === 'ablass')) rpTurn(d, st === 'ablass'); }
+  else if (st === 'raus') { if (near(x, y, RP.part.x, RP.part.y, Math.max(...RSPR[RP.plan.sp]) / 2 + 6)) RP.drag = { o: RP.part, dx: RP.part.x - x, dy: RP.part.y - y, home: [SLOT[0], SLOT[1]] }; }
+  else if (st === 'rein') { if (near(x, y, RP.nw.x, RP.nw.y, Math.max(...RSPR[RP.plan.sp]) / 2 + 8)) RP.drag = { o: RP.nw, dx: RP.nw.x - x, dy: RP.nw.y - y, home: [CRATE[0], CRATE[1] - 24] }; }
+  else if (st === 'stecker') { const p = RP.plug; if (near(x, y, p.x, p.y, 14)) RP.drag = { o: p, dx: p.x - x, dy: p.y - y, home: [p.x, p.y] }; }
+  else if (st === 'pole') { for (const k of ['red', 'black']) { const c = RP.cab[k]; if (!c.on && near(x, y, c.x, c.y, 14)) { RP.drag = { o: c, k, dx: c.x - x, dy: c.y - y, home: c.home }; break; } } }
+  else if (st === 'pole_ab') {
+    const [mx, my, px, py] = rpPoles();
+    if (RP.poles.minus && near(x, y, mx, my, 12)) { RP.poles.minus = false; rpSpark(mx, my, 3, '#c9d0d8'); if (AC) burst(2000, 'bandpass', .05, .3, 3); }
+    else if (RP.poles.plus && near(x, y, px, py, 12)) { if (RP.poles.minus) { rpFehler('Funken! Immer zuerst MINUS abklemmen.'); rpSpark(px, py, 14); } else { RP.poles.plus = false; rpSpark(px, py, 3, '#c9d0d8'); if (AC) burst(2000, 'bandpass', .05, .3, 3); } }
+  }
+}
+function rpMove(e) { if (!RP.drag) return; const [x, y] = rpXY(e); RP.drag.o.x = x + RP.drag.dx; RP.drag.o.y = y + RP.drag.dy; }
+function rpUp() {
+  const d = RP.drag; if (!d) return; RP.drag = null; const o = d.o, st = RP.st;
+  const back = () => { o.x = d.home[0]; o.y = d.home[1]; };
+  if (st === 'raus') { if (near(o.x, o.y, BIN[0], BIN[1] - 10, 34)) { o.st = 'bin'; if (AC) burst(500, 'lowpass', .2, .45); rpSpark(BIN[0], BIN[1] - 14, 6, '#8a6a44'); } else back(); }
+  else if (st === 'rein') { if (near(o.x, o.y, SLOT[0], SLOT[1], 16)) { o.x = SLOT[0]; o.y = SLOT[1]; o.st = 'slot'; if (AC) burst(1100, 'bandpass', .07, .4, 2); } else back(); }
+  else if (st === 'stecker') { if (near(o.x, o.y, o.sx, o.sy, 10)) { o.x = o.sx; o.y = o.sy; o.done = true; if (AC) burst(3000, 'bandpass', .04, .35, 4); } else back(); }
+  else if (st === 'pole') { const [mx, my, px, py] = rpPoles(), want = d.k === 'red' ? [px, py] : [mx, my], wrong = d.k === 'red' ? [mx, my] : [px, py];
+    if (near(o.x, o.y, want[0], want[1], 12)) { o.x = want[0]; o.y = want[1]; o.on = true; if (AC) burst(2200, 'bandpass', .05, .3, 3); }
+    else { if (near(o.x, o.y, wrong[0], wrong[1], 12)) { rpFehler('Falscher Pol! Rot an PLUS, schwarz an MINUS.'); rpSpark(wrong[0], wrong[1], 14); } back(); } }
+}
+function rpAct(down) {
+  if (!RP.on || RP.next > 0) return; const st = RP.st;
+  if (st === 'moment' && down) { const v = rpNeedle(); if (v > .6 && v < .8) { rpMsg('PERFEKT!', '#7dff8a', .8); if (AC) burst(1800, 'bandpass', .08, .4, 3); RP.next = .5; } else rpFehler(v >= .8 ? 'Zu fest! Nochmal.' : 'Zu locker! Nochmal.'); }
+  if (st === 'fuellen' || st === 'spannen') {
+    RP.hold = down;
+    if (!down) { const lo = .7, hi = .86; if (RP.lvl >= lo && RP.lvl <= hi) { rpMsg('PASST!', '#7dff8a', .8); RP.next = .5; } else if (RP.lvl > hi) { rpFehler(st === 'spannen' ? 'Zu stramm! Etwas nachgelassen.' : 'Zu viel! Etwas abgelassen.'); RP.lvl = .45; } else rpMsg('Noch nicht genug', '#ffcc3d', .8); }
+  }
+}
+const rpNeedle = () => (Math.sin(RP.t * (RP.id === 'kupplung' ? 4.2 : 3.2)) + 1) / 2;
+function rpPoles() { const [cx, cy] = SLOT; return [cx - 12, cy - 15, cx + 12, cy - 15]; }
+function rpCheck() {
+  const st = RP.st;
+  if ((st === 'lose' && RP.bolts.every(b => !b.in)) || (st === 'fest' && RP.bolts.every(b => b.in))) return true;
+  if ((st === 'ablass' && !RP.drain.in) || (st === 'zu' && RP.drain.in)) return true;
+  if (st === 'raus' && RP.part.st === 'bin') return true;
+  if (st === 'rein' && RP.nw.st === 'slot') return true;
+  if (st === 'stecker' && RP.plug.done) return true;
+  if (st === 'pole_ab' && !RP.poles.minus && !RP.poles.plus) return true;
+  if (st === 'pole' && RP.cab.red.on && RP.cab.black.on) return true;
+  if (st === 'warten' && RP.t > 1.6) return true;
+  return false;
+}
+function rpLoop(now) {
+  if (!RP.on) return; const dt = Math.min(.05, (now - RP.last) / 1000); RP.last = now; RP.t += dt;
+  if (RP.msgT > 0) { RP.msgT -= dt; if (RP.msgT <= 0) $('#rpMsg').classList.add('hidden'); }
+  if (RP.next > 0) { RP.next -= dt; if (RP.next <= 0) { if (RP.st === 'fertig') { rpClose(true); return; } rpNext(); } }
+  else if (RP.st !== 'moment' && RP.st !== 'fuellen' && RP.st !== 'spannen' && rpCheck()) RP.next = .35;
+  if (RP.hold) RP.lvl = Math.min(1.05, RP.lvl + dt * (RP.st === 'spannen' ? .42 : .32));
+  for (const b of RP.bolts.concat([RP.drain])) if (b.spin > 0) b.spin -= dt;
+  for (let i = RP.fx.length - 1; i >= 0; i--) { const p = RP.fx[i]; p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; if (p.l <= 0) RP.fx.splice(i, 1); }
+  rpDraw(); RP.raf = requestAnimationFrame(rpLoop);
+}
+// ---------- Zeichnen ----------
+function rpBox(g, x, y, w, h, c, o = '#0d0a10') { g.fillStyle = o; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = c; g.fillRect(x, y, w, h); }
+function rpPart(g, sp, x, y, old) {
+  x = Math.round(x); y = Math.round(y); const [w, h] = RSPR[sp], L = x - (w >> 1), T = y - (h >> 1);
+  const rust = old ? '#7a4a2a' : null, metal = old ? '#7d7468' : '#c3cbd4', hi = old ? '#958a7c' : '#eef2f6';
+  switch (sp) {
+    case 'rad': pcirc(g, x, y, 30, '#0d0a10'); pcirc(g, x, y, 29, old ? '#2a2826' : '#1d1c21'); pcirc(g, x, y, 25, old ? '#36332f' : '#2a2930'); pcirc(g, x, y, 19, '#0d0a10'); pcirc(g, x, y, 18, metal); pcirc(g, x, y, 15, old ? '#6a6258' : '#9aa3ad'); pcirc(g, x, y, 4, hi);
+      if (old) { g.fillStyle = '#4a4440'; for (let i = 0; i < 9; i++) { const a = i * .7; g.fillRect(Math.round(x + Math.cos(a) * 27), Math.round(y + Math.sin(a) * 27), 2, 1); } } else { g.fillStyle = '#3a3940'; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; g.fillRect(Math.round(x + Math.cos(a) * 27), Math.round(y + Math.sin(a) * 27), 2, 2); } } break;
+    case 'belag': rpBox(g, L, T, w, h, metal); g.fillStyle = old ? '#4a3a2a' : '#3a3d44'; g.fillRect(L + 3, T + (old ? 10 : 5), w - 6, old ? 4 : 9); if (old) { g.fillStyle = '#0d0a10'; g.fillRect(L + 12, T + 10, 1, 4); g.fillRect(L + 22, T + 11, 1, 3); } break;
+    case 'daempfer': rpBox(g, x - 4, T, 8, h, old ? '#3a3836' : '#2a2c31'); g.fillStyle = metal; g.fillRect(x - 2, T, 4, 14); for (let i = 0; i < 7; i++) { g.fillStyle = old ? '#8a5a30' : '#f2c230'; g.fillRect(L - 3, T + 14 + i * 5, w + 6, 2); } if (old) { g.fillStyle = '#5a3a20'; g.fillRect(x - 3, T + 40, 2, 6); } break;
+    case 'topf': rpBox(g, L, T, w, h, old ? '#6a5a4a' : '#c3cbd4'); g.fillStyle = hi; g.fillRect(L, T, w, 2); rpBox(g, L - 12, y - 3, 12, 6, metal); rpBox(g, L + w, y - 3, 10, 6, metal); if (old) { g.fillStyle = rust; for (let i = 0; i < 14; i++) g.fillRect(L + 4 + (i * 13) % (w - 8), T + 4 + (i * 7) % (h - 8), 3, 2); g.fillStyle = '#0d0a10'; g.fillRect(L + 30, T + 12, 4, 3); } break;
+    case 'lampe': rpBox(g, L, T, w, h, '#26262c'); g.fillStyle = old ? '#4a4a40' : '#f4f0d0'; g.fillRect(L + 3, T + 3, w - 6, h - 6); g.fillStyle = old ? '#2a2a26' : '#ffffff'; g.fillRect(L + 6, T + 6, 6, 5); if (old) { g.fillStyle = '#0d0a10'; pline(g, L + 10, T + 3, L + 22, T + h - 4, '#0d0a10'); pline(g, L + 22, T + 8, L + 30, T + 14, '#0d0a10'); } break;
+    case 'rueck': rpBox(g, L, T, w, h, '#26262c'); g.fillStyle = old ? '#4a1418' : '#d01a24'; g.fillRect(L + 2, T + 2, w - 4, h - 4); g.fillStyle = old ? '#3a1014' : '#ff6a6a'; g.fillRect(L + 2, T + 2, w - 4, 2); if (old) pline(g, L + 8, T + 2, L + 20, T + h - 3, '#0d0a10'); break;
+    case 'batt': rpBox(g, L, T, w, h, old ? '#2a2a2e' : '#1c1d22'); g.fillStyle = old ? '#6a5a3a' : '#2f6fb0'; g.fillRect(L, T + 8, w, 8); ptext(g, 'BATT', x - 7, T + 10, 1, '#fff'); rpBox(g, x - 15, T - 4, 6, 4, '#3a3a3a'); rpBox(g, x + 9, T - 4, 6, 4, '#c62828'); if (old) { g.fillStyle = '#d8e8c0'; g.fillRect(x + 8, T - 2, 3, 2); g.fillRect(x - 16, T - 3, 2, 2); } break;
+    case 'kerze': for (let i = 0; i < 4; i++) { const px = x - 18 + i * 12; rpBox(g, px - 3, T + 6, 6, 10, '#eeeae0'); rpBox(g, px - 2, T + 16, 4, 8, metal); g.fillStyle = old ? '#2a2620' : '#9aa3ad'; g.fillRect(px - 1, T + 24, 2, 4); } break;
+    case 'riemen': g.strokeStyle = old ? '#3a3632' : '#1d1c21'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 26, y - 16); g.lineTo(x + 22, y - 6); g.lineTo(x + 22, y + 14); g.lineTo(x - 26, y + 16); g.closePath(); g.stroke(); if (old) { g.fillStyle = '#9a8a7a'; g.fillRect(x - 4, y - 12, 2, 2); g.fillRect(x + 10, y + 14, 3, 2); } break;
+    case 'filter': rpBox(g, L, T, w, h, old ? '#2a2a2e' : '#2f5fa8'); g.fillStyle = old ? '#3a3a3e' : '#4a7cc8'; g.fillRect(L, T, w, 3); g.fillStyle = '#0d0a10'; for (let i = 0; i < 4; i++) g.fillRect(L + 3 + i * 5, T + 6, 1, h - 10); if (old) { g.fillStyle = '#1a1610'; g.fillRect(L + 2, T + h - 8, w - 4, 6); } break;
+    case 'kuehler': rpBox(g, L, T, w, h, old ? '#7a6a58' : '#b6bec7'); g.fillStyle = old ? '#5a4a38' : '#7d858f'; for (let i = 3; i < w - 2; i += 3) g.fillRect(L + i, T + 3, 1, h - 6); if (old) { g.fillStyle = '#3a7a7a'; g.fillRect(L + 40, T + 22, 3, 12); g.fillStyle = rust; g.fillRect(L + 10, T + 6, 8, 5); } break;
+    case 'kupplung': pcirc(g, x, y, 25, '#0d0a10'); pcirc(g, x, y, 24, old ? '#5a4a3a' : '#8a6a44'); pcirc(g, x, y, 15, metal); pcirc(g, x, y, 6, '#3a3d44'); g.fillStyle = old ? '#3a2a1a' : '#5d636b'; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; g.fillRect(Math.round(x + Math.cos(a) * 10) - 2, Math.round(y + Math.sin(a) * 10) - 1, 4, 3); } if (old) { g.fillStyle = '#c9c0b0'; g.fillRect(x - 20, y + 6, 6, 1); g.fillRect(x + 12, y - 14, 5, 1); } break;
+    case 'spiegel': rpBox(g, L, T, w, h, old ? '#3a3a3e' : S.farbe || '#888'); g.fillStyle = old ? '#4a5a60' : '#9cc8e0'; g.fillRect(L + 3, T + 3, w - 8, h - 6); if (old) pline(g, L + 4, T + 4, L + w - 6, T + h - 4, '#0d0a10'); break;
+  }
+}
+function rpDraw() {
+  const g = rg, plan = RP.plan, sp = plan.sp, [cx, cy] = SLOT, [w, h] = RSPR[sp];
+  g.fillStyle = '#2b2f36'; g.fillRect(0, 0, RW, RH);
+  for (let y = 0; y < RH; y += 12) for (let x = (y / 12 % 2) * 6; x < RW; x += 12) { g.fillStyle = '#30353d'; g.fillRect(x, y, 6, 6); }
+  g.fillStyle = '#23262c'; g.fillRect(0, 122, RW, 58); g.fillStyle = '#e2ad2b'; g.fillRect(0, 122, RW, 2);
+  // Halterung / Untergrund
+  if (sp === 'rad') { pcirc(g, cx, cy, 21, '#0d0a10'); pcirc(g, cx, cy, 20, '#7c838c'); pcirc(g, cx, cy, 11, '#4a4f56'); g.fillStyle = '#d62828'; g.fillRect(cx - 24, cy - 12, 6, 22); }
+  else if (sp === 'riemen') { for (const [px, py, r] of [[cx - 26, cy, 16], [cx + 22, cy + 4, 10], [cx + 22, cy - 16, 6]]) { pcirc(g, px, py, r + 1, '#0d0a10'); pcirc(g, px, py, r, '#7d858f'); pcirc(g, px, py, 3, '#3a3d44'); } }
+  else { rpBox(g, cx - w / 2 - 8, cy - h / 2 - 8, w + 16, h + 16, '#3a3f47'); g.fillStyle = '#4b515a'; g.fillRect(cx - w / 2 - 8, cy - h / 2 - 8, w + 16, 2); g.fillStyle = '#1d2026'; g.globalAlpha = .6; g.fillRect(cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1; }
+  if (sp === 'filter') { rpBox(g, cx - 40, cy + 26, 80, 14, '#3a3f47'); }
+  // Schrottkiste + Karton
+  rpBox(g, BIN[0] - 26, BIN[1] - 16, 52, 34, '#5d636b'); g.fillStyle = '#7d858f'; g.fillRect(BIN[0] - 26, BIN[1] - 16, 52, 3); ptext(g, 'SCHROTT', BIN[0] - 13, BIN[1] + 4, 1, '#e8e4da');
+  rpBox(g, CRATE[0] - 26, CRATE[1] - 16, 52, 34, '#b88a50'); g.fillStyle = '#d8aa6a'; g.fillRect(CRATE[0] - 26, CRATE[1] - 16, 52, 3); g.fillStyle = '#8a6a3a'; g.fillRect(CRATE[0] - 3, CRATE[1] - 16, 6, 34); ptext(g, 'NEU', CRATE[0] - 5, CRATE[1] + 4, 1, '#3a2a14');
+  // Teile
+  if (RP.part.st !== 'bin' || RP.drag) { if (RP.part.st !== 'bin') rpPart(g, sp, RP.part.x, RP.part.y, true); }
+  if (RP.part.st === 'bin' && RP.nw.st !== 'slot') { /* Platz leer */ }
+  if (RP.nw.st === 'crate' || RP.nw.st === 'slot' || RP.drag) rpPart(g, sp, RP.nw.x, RP.nw.y, false);
+  // Schrauben
+  const bolt = (b, target) => { const x = Math.round(b.x), y = Math.round(b.y), up = !b.in; if (up && RP.st !== 'fest' && RP.st !== 'zu') return; const off = up ? -2 : 0;
+    if (target && Math.floor(RP.t * 4) % 2) { g.fillStyle = '#ffcc3d'; g.fillRect(x - 6 + off, y - 6 + off, 12, 12); }
+    rpBox(g, x - 4 + off, y - 4 + off, 8, 8, '#8d959f'); g.fillStyle = '#c9d0d8'; g.fillRect(x - 4 + off, y - 4 + off, 8, 2);
+    const r = ((b.turns + (b.spin > 0 ? 1 : 0)) % 4); g.fillStyle = '#3a3d44'; if (r % 2) g.fillRect(x - 1 + off, y - 3 + off, 2, 6); else g.fillRect(x - 3 + off, y - 1 + off, 6, 2); };
+  const showBolts = RP.st === 'lose' || RP.st === 'fest' || ((RP.part.st === 'old') && RP.st !== 'raus') || (RP.nw.st === 'slot');
+  if (showBolts) for (const b of RP.bolts) bolt(b, (RP.st === 'lose' && b.in) || (RP.st === 'fest' && !b.in));
+  if (sp === 'filter' && RP.st !== 'fertig') bolt(RP.drain, (RP.st === 'ablass' && RP.drain.in) || (RP.st === 'zu' && !RP.drain.in));
+  if (sp === 'filter' && RP.st === 'warten') { g.fillStyle = '#2a1a08'; for (let i = 0; i < 6; i++) g.fillRect(cx - 1 + (i % 2), cy + 42 + ((RP.t * 60 + i * 9) % 40), 2, 4); }
+  // Batteriepole + Kabel
+  if (sp === 'batt') { const [mx, my, px, py] = rpPoles(); ptext(g, '-', mx - 1, my - 12, 2, '#e8e4da'); ptext(g, '+', px - 2, py - 12, 2, '#ff6a6a');
+    if (RP.st === 'pole_ab' || RP.i < 1) { if (RP.poles.minus) { pline(g, mx, my, mx - 30, my - 20, '#1a1a1a'); rpBox(g, mx - 3, my - 2, 6, 5, '#2a2a2a'); } if (RP.poles.plus) { pline(g, px, py, px + 30, py - 20, '#c62828'); rpBox(g, px - 3, py - 2, 6, 5, '#d62828'); } if (RP.st === 'pole_ab') { const t = RP.poles.minus ? [mx, my] : RP.poles.plus ? [px, py] : null; if (t && Math.floor(RP.t * 4) % 2) { g.fillStyle = '#ffcc3d'; g.fillRect(t[0] - 6, t[1] - 5, 12, 2); } } }
+    if (RP.st === 'pole' && RP.cab) for (const k of ['black', 'red']) { const c = RP.cab[k], col = k === 'red' ? '#d62828' : '#2a2a2a'; pline(g, k === 'red' ? 300 : 20, 170, c.x, c.y, col); pline(g, k === 'red' ? 300 : 20, 171, c.x, c.y + 1, col); rpBox(g, c.x - 4, c.y - 3, 8, 6, col); } }
+  // Stecker
+  if (RP.plug && (RP.st === 'stecker' || RP.plug.done)) { const p = RP.plug; rpBox(g, p.sx - 2, p.sy - 4, 5, 8, '#1a1a1e'); pline(g, 318, p.sy + 46, p.x, p.y, '#1a1a1a'); rpBox(g, p.x - 4, p.y - 3, 8, 6, '#3a3d44'); if (!p.done && Math.floor(RP.t * 4) % 2) { g.fillStyle = '#ffcc3d'; g.fillRect(p.sx - 3, p.sy - 7, 7, 2); } }
+  // Drehmoment / Füllstand
+  if (RP.st === 'moment') { const X = 160, Y = 168, R = 28; g.fillStyle = 'rgba(10,8,14,.9)'; g.fillRect(X - 36, Y - 36, 72, 40); for (let i = 0; i <= 30; i++) { const v = i / 30, a = Math.PI + Math.PI * v; g.fillStyle = v > .6 && v < .8 ? '#4fd66a' : v >= .8 ? '#ff4f6d' : '#9b8fa8'; g.fillRect(Math.round(X + Math.cos(a) * R), Math.round(Y - 6 + Math.sin(a) * R), 2, 2); } const a = Math.PI + Math.PI * rpNeedle(); pline(g, X, Y - 6, X + Math.cos(a) * (R - 4), Y - 6 + Math.sin(a) * (R - 4), '#ffcc3d'); ptext(g, 'NM', X - 3, Y - 2, 1, '#9b8fa8'); }
+  if (RP.st === 'fuellen' || RP.st === 'spannen') { const X = 226, Y0 = 30, HH = 86; rpBox(g, X, Y0, 14, HH, '#120e17'); g.fillStyle = '#1f5a2a'; g.fillRect(X, Y0 + HH - Math.round(HH * .86), 14, Math.round(HH * .16)); const lv = Math.min(1, RP.lvl), c = RP.st === 'spannen' ? '#c9d0d8' : (RP.id === 'kuehler' ? '#36c9c6' : '#c8a020'); g.fillStyle = c; g.fillRect(X + 3, Y0 + HH - Math.round(HH * lv), 8, Math.round(HH * lv)); g.fillStyle = '#4fd66a'; g.fillRect(X - 3, Y0 + HH - Math.round(HH * .86), 2, Math.round(HH * .16)); ptext(g, RP.st === 'spannen' ? 'SPANNUNG' : 'FUELLSTAND', X - 14, Y0 - 9, 1, '#9b8fa8'); }
+  // Effekte + Meldung
+  for (const p of RP.fx) { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+}
+function initRepair() {
+  rpc = $('#rpc'); rg = rpc.getContext('2d'); rg.imageSmoothingEnabled = false;
+  rpc.addEventListener('pointerdown', rpDown); rpc.addEventListener('pointermove', rpMove);
+  ['pointerup', 'pointercancel'].forEach(ev => rpc.addEventListener(ev, rpUp));
+  const act = $('#rpAct');
+  act.addEventListener('pointerdown', e => { e.preventDefault(); try { act.setPointerCapture(e.pointerId); } catch (_) { } act.classList.add('down'); rpAct(true); });
+  ['pointerup', 'pointercancel'].forEach(ev => act.addEventListener(ev, () => { if (!act.classList.contains('down')) return; act.classList.remove('down'); rpAct(false); }));
+  $('#rpX').addEventListener('click', () => rpClose(false));
 }
 
 // ================= STARTBILD: Rennstrecke mit vorbeifahrenden Tuning-Autos (Startbildschirm + Hauptmenü) =================
@@ -2576,7 +2815,7 @@ if (typeof innerWidth === 'number') setWorld(); else { drawBackground(); drawVig
 loadCustoms();
 load(); invLoad(); STATS = calc();
 renderTabs(); renderOpts(); renderStats();
-if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); initWerkstatt(); initStore(); requestAnimationFrame(frame); }
+if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); initWerkstatt(); initStore(); initRepair(); requestAnimationFrame(frame); }
 // Installierbare App: Service Worker (nicht bei file://)
 if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
