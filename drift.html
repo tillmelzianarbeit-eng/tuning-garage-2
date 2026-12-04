@@ -7,7 +7,7 @@
 <title>Drift – Pixel Tuning Garage</title>
 <style>
 /* Drift-Modus der Pixel Tuning Garage (Driftmaster): Draufsicht, drei Stationen – Parkhaus, Bergstraße, Stadt.
-   Eigene Datei, eigener Speicherstand (localStorage 'querstehen-v1'). Schriften lokal aus fonts/. */
+   Eigene Datei, eigener Speicherstand (localStorage 'querstehen-v1'), Konto gemeinsam mit der Garage ('ptg-werkstatt-v1'). Schriften lokal aus fonts/. */
 @font-face{font-family:'VT323';src:url('fonts/VT323-Regular.woff2') format('woff2');font-display:swap}
 :root{color-scheme:dark;--bg:#0b1222;--panel:#121c33;--line:#2a3a5e;--ink:#f3efe6;--mute:#a8b4cc;--hot:#ff4d2e;--gold:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -278,10 +278,22 @@ const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);return `rgb(${[n>>16,n>>
 
 /* ---------- Speicherstand (getrennt von der Garage: 'ptg-build-v1') ---------- */
 const KEY='querstehen-v1';
-let S={money:500,lv:{motor:0,grip:0,lenk:0},paint:'#ff4d2e',paints:['#ff4d2e'],best:{},px:innerWidth<700?1:2,mode:'free',diff:'mittel',tr:'manual',wins:{}};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d)}catch(e){}
+let S={lv:{motor:0,grip:0,lenk:0},paint:'#ff4d2e',paints:['#ff4d2e'],best:{},px:innerWidth<700?1:2,mode:'free',diff:'mittel',tr:'manual',wins:{}};
+/* Gemeinsames Konto mit der Garage: Geld liegt im Werkstatt-Speicherstand 'ptg-werkstatt-v1' (WS.geld).
+   S.money liest und schreibt direkt dort, damit Drift-Gewinne auch im Teilestore ausgegeben werden können. */
+const WSKEY='ptg-werkstatt-v1';
+const wsRead=()=>{try{return JSON.parse(localStorage.getItem(WSKEY)||'null')||{}}catch(e){return{}}};
+const getGeld=()=>{const j=wsRead();return typeof j.geld==='number'?j.geld:500};
+const setGeld=v=>{const j=wsRead();j.geld=Math.round(v);if(!('jobs'in j))j.jobs=0;if(!('job'in j))j.job=null;try{localStorage.setItem(WSKEY,JSON.stringify(j))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){
+ /* Alter Spielstand mit eigenem Drift-Konto: Guthaben einmalig aufs gemeinsame Konto übertragen */
+ if(typeof d.money==='number'&&!d.konto)setGeld(getGeld()+d.money);
+ delete d.money;S=Object.assign(S,d)}}catch(e){}
+S.konto=1;
+Object.defineProperty(S,'money',{get:getGeld,set:setGeld,enumerable:false});
 if(![1,2,3].includes(S.px))S.px=innerWidth<700?1:2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
 const UPS=[{k:'motor',n:'Motor',d:'Mehr Beschleunigung und höhere Endgeschwindigkeit.'},
  {k:'grip',n:'Fahrwerk',d:'Mehr Kontrolle – Drifts lassen sich sauberer halten.'},
  {k:'lenk',n:'Lenkwinkel-Kit',d:'Größere Driftwinkel, schnelleres Umlegen.'}];
