@@ -181,7 +181,7 @@ body.noscroll{overflow:hidden}
 @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
 .hidden{display:none!important}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:90vw;background:var(--panel2);border:2px solid var(--yel);padding:10px 14px;z-index:80;box-shadow:4px 4px 0 #000}
+.toast{position:fixed;left:50%;bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:90vw;background:var(--panel2);border:2px solid var(--yel);padding:10px 14px;z-index:80;box-shadow:4px 4px 0 #000}
 /* ===== Modus WERKSTATT: Kundenautos reparieren und Geld verdienen ===== */
 :root{--wsw:min(370px,46vw)}
 .tbx.wsb span{color:#ff9a3d}
@@ -221,6 +221,27 @@ body.noscroll{overflow:hidden}
 .wsnote{color:var(--dim);font-size:17px;margin:0}
 .wsbill{background:#f1e9da;color:#231b18;padding:9px 10px;box-shadow:4px 4px 0 #000;font-size:18px}
 .wsbill .wsrow{border-bottom:1px dashed #231b1855;padding:2px 0}.wsbill .tot{border:0;border-top:2px solid #231b18;margin-top:4px;padding-top:4px;font-size:21px}
+/* ===== Teilestore (alles kostet Geld) + Inventar ===== */
+.store{position:absolute;top:0;right:0;bottom:0;width:var(--mw);background:rgba(20,16,26,.97);border-left:4px solid #0d0a10;box-shadow:inset 3px 0 0 var(--line),-12px 0 30px #000a;display:flex;flex-direction:column;z-index:21;transform:translateX(105%);transition:transform .3s ease;padding-right:env(safe-area-inset-right)}
+#game.store-open .store{transform:none}
+#game.store-open #c{transform:translateX(calc(var(--mw) * -.46))}
+#game.store-open .hud-tr{opacity:0;pointer-events:none}
+.store .mhead b{color:#7dff8a}
+.mhead .wsgeld{font-size:9px;padding:5px 7px}
+.mhead .mgo{font:8px 'Press Start 2P',monospace;background:#2c5a2c;border:2px solid #0d0a10;box-shadow:inset 2px 2px 0 #4f8f4f;color:#fff;padding:9px 8px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.sitem{display:flex;flex-direction:column;gap:3px;background:var(--panel);border:2px solid var(--line);padding:8px 9px;min-width:0}
+.sitem b{font-weight:normal;font-size:19px;line-height:1.05;overflow-wrap:anywhere}.sitem span{color:var(--dim);font-size:16px;line-height:1.05}
+.sitem .chip{width:100%;height:14px;background:var(--c);border:2px solid #0d0a10;margin-bottom:2px}
+.sitem em{font-style:normal;color:var(--yel);font-size:19px;margin-top:auto}
+.sitem button{font:8px 'Press Start 2P',monospace;padding:9px 6px;background:#2c5a2c;border:2px solid #0d0a10;box-shadow:inset 2px 2px 0 #4f8f4f;color:#fff;margin-top:3px}
+.sitem button:disabled{background:#2a2430;box-shadow:none;color:#6b5f78}
+.sitem.own{border-color:#2c5a2c}.sitem.own button{background:none;color:#7dff8a;box-shadow:none;border-color:#2c5a2c}
+.storego{margin-top:4px;width:100%;background:#2c5a2c!important}
+.zsizes{display:flex;flex-wrap:wrap;gap:6px}
+.zbtn{min-width:54px;font:9px 'Press Start 2P',monospace;padding:10px 6px;background:var(--panel);border:2px solid var(--line);color:var(--txt)}
+.zbtn.on{border-color:var(--yel);background:#3a2f1c;color:var(--yel)}
+.lockinfo{color:var(--dim);font-size:16px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -231,7 +252,7 @@ body.noscroll{overflow:hidden}
     <button id="btnWs" class="tbx wsb" aria-label="Werkstatt: Autos reparieren und Geld verdienen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="6" fill="#0d0a10"/><rect x="10" y="1" width="4" height="4" fill="#c9d0d8"/><rect x="11" y="0" width="2" height="3" fill="#0d0a10"/><rect x="1" y="9" width="3" height="3" fill="#0d0a10"/><rect x="2" y="8" width="3" height="3" fill="#0d0a10"/><rect x="3" y="7" width="3" height="3" fill="#0d0a10"/><rect x="4" y="6" width="3" height="3" fill="#0d0a10"/><rect x="5" y="5" width="3" height="3" fill="#0d0a10"/><rect x="6" y="4" width="3" height="3" fill="#0d0a10"/><rect x="7" y="3" width="3" height="3" fill="#0d0a10"/><rect x="8" y="2" width="3" height="3" fill="#0d0a10"/><rect x="2" y="10" width="1" height="1" fill="#e9eef3"/><rect x="1" y="10" width="1" height="1" fill="#9aa3ad"/><rect x="3" y="9" width="1" height="1" fill="#e9eef3"/><rect x="2" y="9" width="1" height="1" fill="#9aa3ad"/><rect x="4" y="8" width="1" height="1" fill="#e9eef3"/><rect x="3" y="8" width="1" height="1" fill="#9aa3ad"/><rect x="5" y="7" width="1" height="1" fill="#e9eef3"/><rect x="4" y="7" width="1" height="1" fill="#9aa3ad"/><rect x="6" y="6" width="1" height="1" fill="#e9eef3"/><rect x="5" y="6" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="5" width="1" height="1" fill="#e9eef3"/><rect x="6" y="5" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="4" width="1" height="1" fill="#e9eef3"/><rect x="7" y="4" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#e9eef3"/><rect x="8" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="1" y="10" width="2" height="2" fill="#ff9a3d"/></svg><span>WERKSTATT</span></button>
     <button id="btnTrack" class="tbx trk" aria-label="Rennstrecke / Garage"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="2" height="13" fill="#0d0a10"/><rect x="1" y="0" width="1" height="13" fill="#9aa3ad"/><rect x="3" y="0" width="13" height="9" fill="#0d0a10"/><rect x="4" y="1" width="3" height="2" fill="#1b1b20"/><rect x="7" y="1" width="3" height="2" fill="#f1ede4"/><rect x="10" y="1" width="3" height="2" fill="#1b1b20"/><rect x="13" y="1" width="3" height="2" fill="#f1ede4"/><rect x="4" y="3" width="3" height="2" fill="#f1ede4"/><rect x="7" y="3" width="3" height="2" fill="#1b1b20"/><rect x="10" y="3" width="3" height="2" fill="#f1ede4"/><rect x="13" y="3" width="3" height="2" fill="#1b1b20"/><rect x="4" y="5" width="3" height="2" fill="#1b1b20"/><rect x="7" y="5" width="3" height="2" fill="#f1ede4"/><rect x="10" y="5" width="3" height="2" fill="#1b1b20"/><rect x="13" y="5" width="3" height="2" fill="#f1ede4"/><rect x="4" y="7" width="3" height="2" fill="#f1ede4"/><rect x="7" y="7" width="3" height="2" fill="#1b1b20"/><rect x="10" y="7" width="3" height="2" fill="#f1ede4"/><rect x="13" y="7" width="3" height="2" fill="#1b1b20"/></svg><span>RENNEN</span></button>
     <button id="btnDrift" class="tbx drf" aria-label="Drift-Modus öffnen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="7" width="3" height="3" fill="#9aa3ad"/><rect x="2" y="3" width="4" height="4" fill="#e9eef3"/><rect x="1" y="9" width="5" height="3" fill="#c9d0d8"/><rect x="4" y="7" width="3" height="3" fill="#e9eef3"/><rect x="7" y="2" width="8" height="10" fill="#0d0a10"/><rect x="8" y="1" width="6" height="12" fill="#0d0a10"/><rect x="9" y="3" width="4" height="7" fill="#3a3f47"/><rect x="10" y="4" width="2" height="5" fill="#c9d0d8"/><rect x="8" y="2" width="1" height="1" fill="#5c6168"/><rect x="13" y="10" width="1" height="1" fill="#5c6168"/></svg><span>DRIFT</span></button>
-    <button id="btnTools" class="tbx" aria-label="Werkzeugkasten öffnen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><span>TUNING</span></button>
+    <button id="btnTools" class="tbx" aria-label="Inventar öffnen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><span>INVENTAR</span></button>
   </div>
   <div class="ctl-l">
     <button id="btnStart" class="startbtn" aria-label="Motor starten">START<br>STOP</button>
@@ -243,8 +264,12 @@ body.noscroll{overflow:hidden}
     <button id="pedGas" class="pedal gas" aria-label="Gaspedal"><i></i><span>GAS</span></button>
   </div>
   <aside id="menu" class="menu" aria-label="Werkzeugkasten">
-    <div class="mhead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><b>WERKZEUGKASTEN</b><button id="menuClose" class="mclose" aria-label="Schließen">X</button></div>
+    <div class="mhead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><b>INVENTAR</b><span id="invGeld" class="wsgeld">0 €</span><button id="invStore" class="mgo">STORE</button><button id="menuClose" class="mclose" aria-label="Schließen">X</button></div>
     <div class="mbody"><nav class="tabs" id="tabs"></nav><section class="opts" id="opts"></section></div>
+  </aside>
+  <aside id="store" class="store" aria-label="Teilestore">
+    <div class="mhead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><b>TEILESTORE</b><span id="stGeld" class="wsgeld">0 €</span><button id="stInv" class="mgo">INVENTAR</button><button id="stClose" class="mclose" aria-label="Schließen">X</button></div>
+    <div class="mbody"><nav class="tabs" id="stTabs"></nav><section class="opts" id="stBody"></section></div>
   </aside>
   <aside id="wsPanel" class="wspanel" aria-label="Werkstatt"><div class="wshead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="6" fill="#0d0a10"/><rect x="10" y="1" width="4" height="4" fill="#c9d0d8"/><rect x="11" y="0" width="2" height="3" fill="#0d0a10"/><rect x="1" y="9" width="3" height="3" fill="#0d0a10"/><rect x="2" y="8" width="3" height="3" fill="#0d0a10"/><rect x="3" y="7" width="3" height="3" fill="#0d0a10"/><rect x="4" y="6" width="3" height="3" fill="#0d0a10"/><rect x="5" y="5" width="3" height="3" fill="#0d0a10"/><rect x="6" y="4" width="3" height="3" fill="#0d0a10"/><rect x="7" y="3" width="3" height="3" fill="#0d0a10"/><rect x="8" y="2" width="3" height="3" fill="#0d0a10"/><rect x="2" y="10" width="1" height="1" fill="#e9eef3"/><rect x="1" y="10" width="1" height="1" fill="#9aa3ad"/><rect x="3" y="9" width="1" height="1" fill="#e9eef3"/><rect x="2" y="9" width="1" height="1" fill="#9aa3ad"/><rect x="4" y="8" width="1" height="1" fill="#e9eef3"/><rect x="3" y="8" width="1" height="1" fill="#9aa3ad"/><rect x="5" y="7" width="1" height="1" fill="#e9eef3"/><rect x="4" y="7" width="1" height="1" fill="#9aa3ad"/><rect x="6" y="6" width="1" height="1" fill="#e9eef3"/><rect x="5" y="6" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="5" width="1" height="1" fill="#e9eef3"/><rect x="6" y="5" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="4" width="1" height="1" fill="#e9eef3"/><rect x="7" y="4" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#e9eef3"/><rect x="8" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="1" y="10" width="2" height="2" fill="#ff9a3d"/></svg><b>WERKSTATT</b><span id="wsGeld" class="wsgeld">500 €</span></div><div class="wsbody" id="wsBody"></div></aside>
   <div id="fade" class="fade"></div>
@@ -254,7 +279,7 @@ body.noscroll{overflow:hidden}
     <nav class="smnav" aria-label="Hauptmenü">
       <button class="smb main" id="smGarage">GARAGE</button>
       <button class="smb" id="smWs">WERKSTATT</button>
-      <button class="smb soon" id="smParts">TEILESTORE <em>BALD</em></button>
+      <button class="smb" id="smParts">TEILESTORE</button>
       <button class="smb" id="smRace">RENNEN</button>
       <button class="smb soon" id="smShop">SHOP <em>BALD</em></button>
       <button class="smb soon" id="smOpt">OPTIONS <em>BALD</em></button>
@@ -263,7 +288,7 @@ body.noscroll{overflow:hidden}
   <div id="splash" class="splash">
     <h1>PIXEL TUNING<br>GARAGE</h1>
     <p>TIPPEN ZUM STARTEN</p>
-    <small>Start/Stop für den Motor, rechts Gas, links Bremse. Oben rechts im Werkzeugkasten wird getunt. Mit RENNEN geht's auf die Strecke. Am PC: Leertaste Gas · S Bremse · Pfeile schalten · E Motor · N Lachgas · T Werkzeugkasten · R Rennstrecke</small>
+    <small>Start/Stop für den Motor, rechts Gas, links Bremse. Teile kaufst du im TEILESTORE, eingebaut wird oben rechts im INVENTAR. Mit RENNEN geht's auf die Strecke. Am PC: Leertaste Gas · S Bremse · Pfeile schalten · E Motor · N Lachgas · T Werkzeugkasten · R Rennstrecke</small>
     <nav class="legal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
   </div>
 </div>
@@ -1441,11 +1466,12 @@ function renderTabs() {
   $('#tabs').innerHTML = TABS().map(c => `<button class="tab ${c.id === curTab ? 'on' : ''}" data-tab="${c.id}">${c.short}</button>`).join('');
 }
 function groupHTML(g) {
-  if (g.type === 'cards') return '<div class="cards">' + Object.entries(MODELS).map(([id, m]) => m.custom
+  if (g.type === 'cards') return '<div class="cards">' + Object.entries(MODELS).filter(([id, m]) => m.custom || owns('model', id) || S.model === id).map(([id, m]) => m.custom
       ? `<div class="card cust ${S.model === id ? 'on' : ''}"><button class="cmain" data-k="model" data-v="${id}"><img src="${m.thumb}" alt=""><b>${esc(m.name)}</b><span>Foto-Auto</span><small>${m.ps} PS · ${m.kg} kg</small></button><button class="del" data-del="${id}">${delArm === id ? 'Sicher?' : 'Löschen'}</button></div>`
       : `<button class="card ${S.model === id ? 'on' : ''}" data-k="model" data-v="${id}"><b>${m.name}</b><span>${m.desc}</span><small>${m.ps} PS · ${m.kg} kg</small></button>`).join('')
     + `<label class="card add"><b>+ EIGENES AUTO</b><span>aus einem Foto</span><small>Foto aufnehmen oder auswählen</small><input type="file" accept="image/*" id="fileIn" hidden></label></div><p class="note">Pikko und Varo sind frei erfunden. Für ein Foto-Auto am besten genau von der Seite fotografieren, Front nach rechts oder links egal.</p>`;
   if (MODELS[S.model].custom && CUSTOM_OFF.includes(g.key)) return '<p class="note">Bei Foto-Autos nicht verfügbar.</p>';
+  { const inv = invOptsHTML(g); if (inv !== null) return inv; }
   if (g.type === 'range') {
     if (g.key === 'hoehe') { const [mn, mx] = HRANGE[S.fahrwerk], fixed = mn === mx; return `<div class="rangewrap"><input type="range" data-k="hoehe" min="${mn}" max="${mx}" step="5" value="${S.hoehe}" ${fixed ? 'disabled' : ''}><span class="rv" id="rv-hoehe">${fmtH(S.hoehe)}</span></div>${fixed ? '<p class="note">Stufenlos nur mit Gewinde- oder Luftfahrwerk.</p>' : ''}`; }
     return `<div class="rangewrap"><input type="range" data-k="zoll" min="13" max="21" step="1" value="${S.zoll}"><span class="rv" id="rv-zoll">${S.zoll} Zoll</span></div>`;
@@ -1458,7 +1484,7 @@ function groupHTML(g) {
 function renderOpts() {
   if (curTab === 'werte') { $('#opts').innerHTML = `<div class="grp">${statsHTML()}<div class="wbtns"><button class="btn" data-act="random">ZUFALL</button><button class="btn" data-act="reset">SERIE</button><button class="btn" data-act="mute">${muted ? 'TON AUS' : 'TON AN'}</button></div></div>`; return; }
   const cat = CATS.find(c => c.id === curTab) || CATS[0]; document.documentElement.style.setProperty('--paint', S.farbe);
-  $('#opts').innerHTML = cat.groups.map(g => `<div class="grp"><div class="glabel">${g.label}</div>${groupHTML(g)}</div>`).join('') + (cat.id === 'getriebe' ? `<p class="note">Manuell schaltest du mit den Tasten + und − neben der Bremse (am PC: Pfeil hoch / runter). Wenn ein Gang zu hohe Drehzahl ergeben würde, verweigert das Getriebe den Schaltvorgang.</p>` : '');
+  $('#opts').innerHTML = cat.groups.map(g => `<div class="grp"><div class="glabel">${g.label}</div>${groupHTML(g)}</div>`).join('') + (lockedIn(cat) ? '<button class="btn storego" data-act="store">MEHR TEILE IM TEILESTORE</button>' : '') + (cat.id === 'getriebe' ? `<p class="note">Manuell schaltest du mit den Tasten + und − neben der Bremse (am PC: Pfeil hoch / runter). Wenn ein Gang zu hohe Drehzahl ergeben würde, verweigert das Getriebe den Schaltvorgang.</p>` : '');
 }
 function bar(label, v, c) { return `<div class="bar"><div class="bl2"><span>${label}</span><b>${v}</b></div><div class="track"><i style="width:${v}%;background:${c}"></i></div></div>`; }
 function renderStats() { if (curTab === 'werte') renderOpts(); }
@@ -1471,7 +1497,7 @@ function statsHTML() {
   <div class="srow"><span>0–100 km/h</span><b>${s.t >= 99 ? '–' : s.t.toFixed(1) + ' s'}${s.trac ? ' <i class="warn" title="Die Reifen kommen nicht hinterher">Traktion!</i>' : ''}</b></div>
   <div class="srow"><span>Vmax</span><b>${s.vmax} km/h</b></div>
   ${bar('Handling', s.hand, '#36e0d0')}${bar('Style', s.style, '#ff4f8b')}
-  <div class="bill"><div class="bh">WERKSTATT-RECHNUNG</div>${s.bill.length ? s.bill.map(([n, p]) => `<div class="bli"><span>${n}</span><b>${fmtEur(p)}</b></div>`).join('') : '<div class="bli muted">Noch alles Serie.</div>'}<div class="bt"><span>Gesamt</span><b>${fmtEur(s.price)}</b></div></div>`;
+  <div class="bill"><div class="bh">WERT DER VERBAUTEN TEILE</div>${s.bill.length ? s.bill.map(([n, p]) => `<div class="bli"><span>${n}</span><b>${fmtEur(p)}</b></div>`).join('') : '<div class="bli muted">Noch alles Serie.</div>'}<div class="bt"><span>Gesamt</span><b>${fmtEur(s.price)}</b></div></div>`;
 }
 function toggleMute() { muted = !muted; $('#btnMute').classList.toggle('off', muted); if (curTab === 'werte') renderOpts(); }
 function save() { try { BUILDS[S.model] = S; localStorage.setItem('ptg-build-v1', JSON.stringify(S)); localStorage.setItem('ptg-builds-v1', JSON.stringify(BUILDS)); } catch (e) { } }
@@ -1482,7 +1508,7 @@ function changed(re) {
   renderStats(); save(); updateGearUI(); if (re) renderOpts();
 }
 function setVal(k, v) {
-  if (k === 'toenung') v = +v;
+  if (k === 'toenung' || k === 'zoll') v = +v;
   if (k === 'model') { // jedes Auto behält sein eigenes Tuning
     delArm = null; if (v === S.model) { changed(true); return; }
     BUILDS[S.model] = S; S = BUILDS[v] ? Object.assign(defaults(v), BUILDS[v], { model: v }) : defaults(v); BUILDS[v] = S;
@@ -1496,11 +1522,11 @@ function setVal(k, v) {
 }
 function randomize() {
   const prev = Object.assign({}, S);
-  for (const c of CATS) for (const g of c.groups) if (g.opts) S[g.key] = pick(g.opts)[0];
-  S.model = pick(Object.keys(MODELS).filter(k => !MODELS[k].pending)); if (MODELS[S.model].custom) { S.toenung = 0; S.licht = 'serie'; S.rueck = 'serie'; S.stoss = 'lack'; } S.motor = Math.random() < .06 ? 'jet' : pick(['serie', 'serie', 'r4', 'v6', 'v8', 'v12']);
-  S.farbe = pick(PAINTS)[0]; S.dekorfarbe = pick(DECOR)[0];
+  for (const c of CATS) for (const g of c.groups) if (g.opts) { const ok = g.opts.filter(o => owns(g.key, o[0])); if (ok.length) S[g.key] = pick(ok)[0]; }
+  S.model = pick(Object.keys(MODELS).filter(k => !MODELS[k].pending && owns('model', k))); if (MODELS[S.model].custom) { S.toenung = 0; S.licht = 'serie'; S.rueck = 'serie'; S.stoss = 'lack'; } S.motor = pick(['serie', 'r4', 'v6', 'v8', 'v12', 'jet'].filter(m => owns('motor', m)));
+  S.farbe = pick(PAINTS.filter(p => owns('farbe', p[0])).concat([[MODELS[S.model].defColor]]))[0]; S.dekorfarbe = pick(DECOR.filter(p => owns('dekorfarbe', p[0])))[0];
   const [mn, mx] = HRANGE[S.fahrwerk]; S.hoehe = mn + Math.round((mx - mn) * Math.random() / 5) * 5;
-  S.zoll = MODELS[S.model].rimBase + Math.floor(Math.random() * 5); S.nummer = Math.random() < .35 ? String(1 + Math.floor(Math.random() * 98)) : '';
+  { const zs = []; for (let z = 13; z <= 21; z++) if (owns('zoll', z) && z >= Math.min(15, MODELS[S.model].rimBase)) zs.push(z); S.zoll = zs.length ? pick(zs) : MODELS[S.model].rimBase; } S.nummer = owns('nummer', 'set') && Math.random() < .35 ? String(1 + Math.floor(Math.random() * 98)) : '';
   if (S.model !== prev.model) BUILDS[prev.model] = prev; // das vorige Auto behält sein Tuning
   changed(true);
 }
@@ -1525,7 +1551,7 @@ function updateGearUI() {
   $('#gearInd').textContent = DRV.gear === 0 ? 'N' : String(DRV.shiftT > 0 ? DRV.shiftTo : DRV.gear);
   $('#btnNos').classList.toggle('hidden', S.nitro === 'kein');
 }
-function openMenu(o) { $('#game').classList.toggle('menu-open', o); if (o) { renderTabs(); renderOpts(); } }
+function openMenu(o) { $('#game').classList.toggle('menu-open', o); if (o) { $('#game').classList.remove('store-open'); renderTabs(); renderOpts(); updGeld(); } }
 // Spielfläche an Bildschirm anpassen (Querformat füllt den Bildschirm)
 function setWorld() {
   const a = innerWidth / Math.max(1, innerHeight);
@@ -1542,7 +1568,7 @@ async function goFull() {
 
 function initUI() {
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; curTab = b.dataset.tab; renderTabs(); renderOpts(); $('#opts').scrollTop = 0; });
-  $('#opts').addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; if (a.dataset.act === 'random') randomize(); if (a.dataset.act === 'reset') { S = defaults(S.model); changed(true); } if (a.dataset.act === 'mute') toggleMute(); });
+  $('#opts').addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return; if (a.dataset.act === 'random') randomize(); if (a.dataset.act === 'reset') { S = defaults(S.model); changed(true); } if (a.dataset.act === 'mute') toggleMute(); if (a.dataset.act === 'store') openStore(true); });
   $('#opts').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setVal(b.dataset.k, b.dataset.v); });
   $('#opts').addEventListener('input', e => {
     const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
@@ -2009,6 +2035,120 @@ function initWerkstatt() {
   const smWs = $('#smWs'); if (smWs) smWs.addEventListener('click', () => { $('#startmenu').hidden = true; setMode('ws'); });
 }
 
+// ================= TEILESTORE & INVENTAR =================
+// Alles kostet Geld (Konto = Werkstatt-Konto WS.geld). Gekaufte Teile liegen im Inventar (localStorage 'ptg-inv-v1')
+// und passen an jedes eigene Auto. Kostenlos (Preis 0) sind nur Serienteile; der Werkzeugkasten zeigt nur, was man besitzt.
+const INVKEY = 'ptg-inv-v1';
+let INV = new Set(), stTab = 'auto';
+const CARPRICE = { pikko: 0, varo: 6500, kombi: 7200, falke: 14900, bison: 24900 };
+const RIMCPRICE = { silber: 0, schwarz: 0, gun: 0, wagen: 450 };
+const PAINTPRICE = 1900, MIXPRICE = 4900, DECORPRICE = 90, DECORMIX = 900, NEONPRICE = 350, NUMPRICE = 60;
+const zollPrice = z => z <= 15 ? 0 : (z - 15) * 140;
+const freeColor = c => Object.values(MODELS).some(m => !m.custom && String(m.defColor).toLowerCase() === c);
+function itemPrice(key, id) {
+  id = String(id);
+  if (key === 'model') { const M = MODELS[id]; return !M || M.custom ? 0 : (CARPRICE[id] ?? 9900); }
+  if (key === 'felgenfarbe') return RIMCPRICE[id] ?? 320;
+  if (key === 'neon') return id === 'aus' ? 0 : NEONPRICE;
+  if (key === 'farbe') return id === 'mix' ? MIXPRICE : (freeColor(id.toLowerCase()) ? 0 : PAINTPRICE);
+  if (key === 'dekorfarbe') return id === 'mix' ? DECORMIX : (id === '#ffffff' ? 0 : DECORPRICE);
+  if (key === 'zoll') return zollPrice(+id);
+  if (key === 'nummer') return NUMPRICE;
+  if (key === 'hoehe') return 0;
+  for (const c of CATS) for (const g of c.groups) if (g.key === key && g.opts && !g.type) { const o = g.opts.find(o => String(o[0]) === id); return o ? o[2] : 0; }
+  return 0;
+}
+const owns = (key, id) => itemPrice(key, id) === 0 || INV.has(key + ':' + id);
+function invSave() { try { localStorage.setItem(INVKEY, JSON.stringify([...INV])); } catch (e) { } }
+function invGrant(b) {
+  if (!b) return;
+  for (const c of CATS) for (const g of c.groups) {
+    const v = b[g.key]; if (v === undefined || v === null || v === '' || g.key === 'hoehe') continue;
+    if (g.key === 'farbe' || g.key === 'dekorfarbe') { const list = g.key === 'farbe' ? PAINTS : DECOR, lc = String(v).toLowerCase(); INV.add(g.key + ':' + (list.some(p => p[0] === lc) ? lc : 'mix')); }
+    else if (g.key === 'nummer') INV.add('nummer:set');
+    else INV.add(g.key + ':' + v);
+  }
+}
+function invLoad() {
+  let j = null; try { j = JSON.parse(localStorage.getItem(INVKEY) || 'null'); } catch (e) { }
+  if (Array.isArray(j)) INV = new Set(j);
+  else { for (const b of [S, ...Object.values(BUILDS)]) invGrant(b); invSave(); } // alter Spielstand: Verbautes bleibt erhalten
+}
+const konto = () => (typeof WS !== 'undefined' ? WS.geld : 0);
+function invName(key, id) {
+  if (key === 'model') return MODELS[id].name;
+  if (key === 'zoll') return 'Felgen ' + id + ' Zoll';
+  if (key === 'nummer') return 'Startnummern-Set';
+  if (key === 'farbe') return id === 'mix' ? 'Farbmischanlage' : 'Lackierung ' + ((PAINTS.find(p => p[0] === id) || [, id])[1]);
+  if (key === 'dekorfarbe') return id === 'mix' ? 'Dekor-Farbmischer' : 'Dekorfolie ' + ((DECOR.find(p => p[0] === id) || [, id])[1]);
+  for (const c of CATS) for (const g of c.groups) if (g.key === key && g.opts) { const o = g.opts.find(o => String(o[0]) === String(id)); if (o) return (g.type === 'swatch' ? g.label + ' ' : '') + o[1]; }
+  return id;
+}
+function buy(key, id) {
+  const p = itemPrice(key, id); if (owns(key, id)) return;
+  if (konto() < p) { toast('Zu wenig Geld. Verdien dir mehr in der WERKSTATT!'); return; }
+  WS.geld -= p; wsSave(); INV.add(key + ':' + id); invSave();
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume(); if (AC) burst(3200, 'bandpass', .09, .3, 5);
+  toast(invName(key, id) + ' gekauft. Liegt jetzt in deinem Inventar.');
+  renderStore(); updGeld();
+}
+function updGeld() { for (const id of ['#stGeld', '#invGeld']) { const el = $(id); if (el) el.textContent = fmtEur(konto()); } }
+function sItem(key, id, name, info, chip) {
+  const p = itemPrice(key, id), own = owns(key, id);
+  return `<div class="sitem ${own ? 'own' : ''}">${chip ? `<i class="chip" style="--c:${chip}"></i>` : ''}<b>${name}</b>${info ? `<span>${info}</span>` : ''}<em>${fmtEur(p)}</em>`
+    + (own ? `<button disabled>✓ IM INVENTAR</button>` : `<button data-buy="${key}|${id}" ${konto() < p ? 'disabled' : ''}>${konto() < p ? 'ZU TEUER' : 'KAUFEN'}</button>`) + `</div>`;
+}
+function storeGroup(g) {
+  let items = [];
+  if (g.type === 'cards') items = Object.entries(MODELS).filter(([id, m]) => !m.custom && itemPrice('model', id) > 0).map(([id, m]) => sItem('model', id, m.name, m.desc + ' · ' + m.ps + ' PS'));
+  else if (g.key === 'zoll') for (let z = 16; z <= 21; z++) items.push(sItem('zoll', z, z + ' Zoll', 'passt an jedes Auto'));
+  else if (g.type === 'swatch') items = g.opts.filter(o => itemPrice(g.key, o[0]) > 0).map(([id, n, c]) => sItem(g.key, id, n, '', id === 'wagen' ? 'var(--paint)' : c));
+  else if (g.type === 'color') { const list = g.key === 'farbe' ? PAINTS : DECOR; items = list.filter(([c]) => itemPrice(g.key, c) > 0).map(([c, n]) => sItem(g.key, c, n, '', c)); items.push(sItem(g.key, 'mix', g.key === 'farbe' ? 'Farbmischanlage' : 'Dekor-Farbmischer', 'jede Wunschfarbe', 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)')); }
+  else if (g.type === 'number') items.push(sItem('nummer', 'set', 'Startnummern-Set', 'Nummer 0–99 auf der Tür'));
+  else if (g.opts && !g.type) items = g.opts.filter(o => o[2] > 0).map(([id, n, p, info]) => sItem(g.key, id, n, info));
+  return items.length ? `<div class="grp"><div class="glabel">${g.label}</div><div class="sgrid">${items.join('')}</div></div>` : '';
+}
+function renderStore() {
+  const tabs = CATS.filter(c => c.groups.some(g => storeGroup(g)));
+  if (!tabs.find(c => c.id === stTab)) stTab = tabs[0].id;
+  $('#stTabs').innerHTML = tabs.map(c => `<button class="tab ${c.id === stTab ? 'on' : ''}" data-st="${c.id}">${c.short}</button>`).join('');
+  const cat = CATS.find(c => c.id === stTab); document.documentElement.style.setProperty('--paint', S.farbe);
+  $('#stBody').innerHTML = cat.groups.map(storeGroup).join('') + `<p class="note">Gekaufte Teile passen an jedes deiner Autos und liegen danach im INVENTAR. Geld verdienst du in der WERKSTATT.</p>`;
+  updGeld();
+}
+function openStore(o) {
+  if (o) { openMenu(false); if (MODE !== 'garage') setMode('garage'); stTab = CATS.some(c => c.id === curTab) ? curTab : 'auto'; renderStore(); }
+  $('#game').classList.toggle('store-open', o);
+}
+// Inventar-Ansicht für den Werkzeugkasten
+function invOptsHTML(g) {
+  if (g.type === 'swatch') return '<div class="sw">' + g.opts.filter(o => owns(g.key, o[0]) || S[g.key] === o[0]).map(([id, n, c]) => `<button class="swb lab ${S[g.key] === id ? 'on' : ''}" style="--c:${c}" data-k="${g.key}" data-v="${id}"><i></i>${n}</button>`).join('') + '</div>';
+  if (g.type === 'color') { const list = g.key === 'farbe' ? PAINTS : DECOR, cur = S[g.key].toLowerCase(); return '<div class="sw">' + list.filter(([c]) => owns(g.key, c) || cur === c).map(([c, n]) => `<button class="swb ${cur === c ? 'on' : ''}" title="${n}" style="--c:${c}" data-k="${g.key}" data-v="${c}"></button>`).join('') + (owns(g.key, 'mix') ? `<label class="custom">Eigene <input type="color" data-k="${g.key}" value="${S[g.key]}"></label>` : '') + '</div>'; }
+  if (g.key === 'zoll') { const z0 = Math.min(13, S.zoll), zs = []; for (let z = z0; z <= 21; z++) if (owns('zoll', z) || S.zoll === z) zs.push(z); return '<div class="zsizes">' + zs.map(z => `<button class="zbtn ${S.zoll === z ? 'on' : ''}" data-k="zoll" data-v="${z}">${z}"</button>`).join('') + '</div>'; }
+  if (g.type === 'number' && !owns('nummer', 'set')) return '<p class="lockinfo">Startnummern-Set gibt es im TEILESTORE.</p>';
+  if (g.opts && !g.type) return '<div class="optlist">' + g.opts.filter(o => owns(g.key, o[0]) || String(S[g.key]) === String(o[0])).map(([id, n, p, info]) => `<button class="opt ${String(S[g.key]) === String(id) ? 'on' : ''}" data-k="${g.key}" data-v="${id}"><b>${n}</b>${info ? `<span>${info}</span>` : ''}<em>${String(S[g.key]) === String(id) ? 'VERBAUT' : ''}</em></button>`).join('') + '</div>';
+  return null;
+}
+function lockedIn(cat) {
+  return cat.groups.some(g => {
+    if (g.type === 'cards') return Object.keys(MODELS).some(id => !owns('model', id));
+    if (g.key === 'zoll') { for (let z = 16; z <= 21; z++) if (!owns('zoll', z)) return true; return false; }
+    if (g.type === 'swatch') return g.opts.some(o => !owns(g.key, o[0]));
+    if (g.type === 'color') return !owns(g.key, 'mix');
+    if (g.type === 'number') return !owns('nummer', 'set');
+    return g.opts && !g.type && g.opts.some(o => !owns(g.key, o[0]));
+  });
+}
+function initStore() {
+  $('#stTabs').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; stTab = b.dataset.st; renderStore(); $('#stBody').scrollTop = 0; });
+  $('#stBody').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (!b) return; const [k, id] = b.dataset.buy.split('|'); buy(k, k === 'zoll' ? +id : id); });
+  $('#stClose').addEventListener('click', () => openStore(false));
+  $('#stInv').addEventListener('click', () => { openStore(false); curTab = CATS.some(c => c.id === stTab) ? stTab : 'auto'; openMenu(true); });
+  $('#invStore').addEventListener('click', () => openStore(true));
+  $('#smParts').addEventListener('click', () => { $('#startmenu').hidden = true; dirty = true; openStore(true); });
+  window.addEventListener('keydown', e => { if (e.code === 'Escape' && $('#game').classList.contains('store-open')) openStore(false); });
+}
+
 // ================= STARTBILD: Rennstrecke mit vorbeifahrenden Tuning-Autos (Startbildschirm + Hauptmenü) =================
 const ATR = { cam: 0, sprites: null, cars: [], next: 0 };
 function buildAttractSprites() {
@@ -2434,9 +2574,9 @@ function initEditor() {
 // ================= START =================
 if (typeof innerWidth === 'number') setWorld(); else { drawBackground(); drawVig(); }
 loadCustoms();
-load(); STATS = calc();
+load(); invLoad(); STATS = calc();
 renderTabs(); renderOpts(); renderStats();
-if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); initWerkstatt(); requestAnimationFrame(frame); }
+if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); initWerkstatt(); initStore(); requestAnimationFrame(frame); }
 // Installierbare App: Service Worker (nicht bei file://)
 if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
