@@ -182,6 +182,45 @@ body.noscroll{overflow:hidden}
 @media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
 .hidden{display:none!important}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);max-width:90vw;background:var(--panel2);border:2px solid var(--yel);padding:10px 14px;z-index:80;box-shadow:4px 4px 0 #000}
+/* ===== Modus WERKSTATT: Kundenautos reparieren und Geld verdienen ===== */
+:root{--wsw:min(370px,46vw)}
+.tbx.wsb span{color:#ff9a3d}
+#game.on-ws #btnTrack,#game.on-ws #btnDrift,#game.on-ws #btnTools,#game.on-ws .ctl-l,#game.on-ws .ctl-r{display:none}
+#game.on-ws #c{transform:translateX(calc(var(--wsw) * .4))}
+.wspanel{position:absolute;top:0;left:0;bottom:0;width:var(--wsw);background:rgba(20,16,26,.96);border-right:4px solid #0d0a10;box-shadow:inset -3px 0 0 var(--line),12px 0 30px #000a;display:flex;flex-direction:column;z-index:20;transform:translateX(-105%);transition:transform .3s ease;padding-left:env(safe-area-inset-left)}
+#game.on-ws .wspanel{transform:none}
+.wshead{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));border-bottom:3px solid var(--line);background:var(--panel)}
+
+.wshead svg{width:30px;height:auto;flex:0 0 auto}
+.wshead b{font:10px 'Press Start 2P',monospace;color:#ff9a3d;font-weight:normal;flex:1}
+.wsgeld{font:10px 'Press Start 2P',monospace;color:#7dff8a;background:#0e1a10;border:2px solid #2c5a2c;padding:6px 8px;white-space:nowrap}
+.wsgeld.minus{animation:wsminus .5s steps(2) 2}.wsgeld.plus{animation:wsplus .5s steps(2) 3}
+@keyframes wsminus{50%{color:#ff4f6d;border-color:#7a2323}}@keyframes wsplus{50%{color:#fff;background:#2c5a2c}}
+.wsbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.wst{font:8px 'Press Start 2P',monospace;color:var(--acc2);margin:2px 0 0}
+.wsjob{background:var(--panel);border:2px solid var(--line);padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.wsjob .k{color:var(--dim);font-size:17px}.wsjob .car{color:var(--txt)}
+.wsq{background:#f1e9da;color:#231b18;padding:7px 9px;font-size:18px;line-height:1.15;box-shadow:3px 3px 0 #000;position:relative}
+.wsq::before{content:'';position:absolute;left:14px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#f1e9da}
+.wsrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.wslohn{color:var(--yel)}
+.wsbtn{font:9px 'Press Start 2P',monospace;padding:12px 10px;background:#2c5a2c;border:3px solid #0d0a10;box-shadow:inset 2px 2px 0 #4f8f4f,inset -2px -2px 0 #163016;color:#fff;touch-action:manipulation}
+.wsbtn.rep{background:#a3261f;box-shadow:inset 2px 2px 0 #d9473c,inset -2px -2px 0 #5c130e;font-size:11px;padding:14px 10px}
+.wsbtn:disabled{background:#2a2430;box-shadow:none;color:#6b5f78;cursor:default}
+.wsbtn:not(:disabled):active{transform:translateY(2px)}
+.wsparts{display:flex;flex-direction:column;gap:5px}
+.wspart{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);padding:7px 9px;font-size:19px}
+.wspart i{width:14px;height:14px;display:block;background:#ff2d48;box-shadow:0 0 0 2px #0d0a10;animation:wsblink .6s steps(2) infinite}
+.wspart.ok i{background:#4fd66a;animation:none}.wspart.ok{color:var(--dim)}
+.wspart em{font-style:normal;color:var(--yel);font-size:17px}
+.wspart.sel{border-color:var(--yel);background:#3a2f1c}
+@keyframes wsblink{50%{background:#7a1020}}
+.wssel{background:#231a20;border:2px solid #7a2323;padding:10px;display:flex;flex-direction:column;gap:8px}
+.wssel b{font:9px/1.5 'Press Start 2P',monospace;color:#ff8a9a;font-weight:normal}
+.wsbar{height:12px;background:#120e17;border:2px solid var(--line)}.wsbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#ffcc3d 0 6px,#e2ad2b 6px 10px)}
+.wsnote{color:var(--dim);font-size:17px;margin:0}
+.wsbill{background:#f1e9da;color:#231b18;padding:9px 10px;box-shadow:4px 4px 0 #000;font-size:18px}
+.wsbill .wsrow{border-bottom:1px dashed #231b1855;padding:2px 0}.wsbill .tot{border:0;border-top:2px solid #231b18;margin-top:4px;padding-top:4px;font-size:21px}
 </style>
 </head>
 <body>
@@ -189,6 +228,7 @@ body.noscroll{overflow:hidden}
   <canvas id="c" width="480" height="270" aria-label="Werkstatt mit deinem Auto"></canvas>
   <div class="hud-tr">
     <button id="btnMute" class="mini" aria-label="Ton an/aus">TON</button>
+    <button id="btnWs" class="tbx wsb" aria-label="Werkstatt: Autos reparieren und Geld verdienen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="6" fill="#0d0a10"/><rect x="10" y="1" width="4" height="4" fill="#c9d0d8"/><rect x="11" y="0" width="2" height="3" fill="#0d0a10"/><rect x="1" y="9" width="3" height="3" fill="#0d0a10"/><rect x="2" y="8" width="3" height="3" fill="#0d0a10"/><rect x="3" y="7" width="3" height="3" fill="#0d0a10"/><rect x="4" y="6" width="3" height="3" fill="#0d0a10"/><rect x="5" y="5" width="3" height="3" fill="#0d0a10"/><rect x="6" y="4" width="3" height="3" fill="#0d0a10"/><rect x="7" y="3" width="3" height="3" fill="#0d0a10"/><rect x="8" y="2" width="3" height="3" fill="#0d0a10"/><rect x="2" y="10" width="1" height="1" fill="#e9eef3"/><rect x="1" y="10" width="1" height="1" fill="#9aa3ad"/><rect x="3" y="9" width="1" height="1" fill="#e9eef3"/><rect x="2" y="9" width="1" height="1" fill="#9aa3ad"/><rect x="4" y="8" width="1" height="1" fill="#e9eef3"/><rect x="3" y="8" width="1" height="1" fill="#9aa3ad"/><rect x="5" y="7" width="1" height="1" fill="#e9eef3"/><rect x="4" y="7" width="1" height="1" fill="#9aa3ad"/><rect x="6" y="6" width="1" height="1" fill="#e9eef3"/><rect x="5" y="6" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="5" width="1" height="1" fill="#e9eef3"/><rect x="6" y="5" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="4" width="1" height="1" fill="#e9eef3"/><rect x="7" y="4" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#e9eef3"/><rect x="8" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="1" y="10" width="2" height="2" fill="#ff9a3d"/></svg><span>WERKSTATT</span></button>
     <button id="btnTrack" class="tbx trk" aria-label="Rennstrecke / Garage"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="2" height="13" fill="#0d0a10"/><rect x="1" y="0" width="1" height="13" fill="#9aa3ad"/><rect x="3" y="0" width="13" height="9" fill="#0d0a10"/><rect x="4" y="1" width="3" height="2" fill="#1b1b20"/><rect x="7" y="1" width="3" height="2" fill="#f1ede4"/><rect x="10" y="1" width="3" height="2" fill="#1b1b20"/><rect x="13" y="1" width="3" height="2" fill="#f1ede4"/><rect x="4" y="3" width="3" height="2" fill="#f1ede4"/><rect x="7" y="3" width="3" height="2" fill="#1b1b20"/><rect x="10" y="3" width="3" height="2" fill="#f1ede4"/><rect x="13" y="3" width="3" height="2" fill="#1b1b20"/><rect x="4" y="5" width="3" height="2" fill="#1b1b20"/><rect x="7" y="5" width="3" height="2" fill="#f1ede4"/><rect x="10" y="5" width="3" height="2" fill="#1b1b20"/><rect x="13" y="5" width="3" height="2" fill="#f1ede4"/><rect x="4" y="7" width="3" height="2" fill="#f1ede4"/><rect x="7" y="7" width="3" height="2" fill="#1b1b20"/><rect x="10" y="7" width="3" height="2" fill="#f1ede4"/><rect x="13" y="7" width="3" height="2" fill="#1b1b20"/></svg><span>RENNEN</span></button>
     <button id="btnDrift" class="tbx drf" aria-label="Drift-Modus öffnen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="7" width="3" height="3" fill="#9aa3ad"/><rect x="2" y="3" width="4" height="4" fill="#e9eef3"/><rect x="1" y="9" width="5" height="3" fill="#c9d0d8"/><rect x="4" y="7" width="3" height="3" fill="#e9eef3"/><rect x="7" y="2" width="8" height="10" fill="#0d0a10"/><rect x="8" y="1" width="6" height="12" fill="#0d0a10"/><rect x="9" y="3" width="4" height="7" fill="#3a3f47"/><rect x="10" y="4" width="2" height="5" fill="#c9d0d8"/><rect x="8" y="2" width="1" height="1" fill="#5c6168"/><rect x="13" y="10" width="1" height="1" fill="#5c6168"/></svg><span>DRIFT</span></button>
     <button id="btnTools" class="tbx" aria-label="Werkzeugkasten öffnen"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><span>TUNING</span></button>
@@ -206,12 +246,14 @@ body.noscroll{overflow:hidden}
     <div class="mhead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="4" fill="#0d0a10"/><rect x="4" y="1" width="8" height="1" fill="#c9d0d8"/><rect x="4" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="11" y="2" width="1" height="2" fill="#c9d0d8"/><rect x="0" y="3" width="16" height="10" fill="#0d0a10"/><rect x="1" y="4" width="14" height="3" fill="#d8443a"/><rect x="1" y="4" width="14" height="1" fill="#f0796b"/><rect x="1" y="7" width="14" height="5" fill="#a12a22"/><rect x="1" y="9" width="14" height="1" fill="#6e1a14"/><rect x="6" y="6" width="4" height="2" fill="#e9eef3"/><rect x="2" y="10" width="2" height="1" fill="#c0362c"/><rect x="12" y="10" width="2" height="1" fill="#c0362c"/></svg><b>WERKZEUGKASTEN</b><button id="menuClose" class="mclose" aria-label="Schließen">X</button></div>
     <div class="mbody"><nav class="tabs" id="tabs"></nav><section class="opts" id="opts"></section></div>
   </aside>
+  <aside id="wsPanel" class="wspanel" aria-label="Werkstatt"><div class="wshead"><svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="6" fill="#0d0a10"/><rect x="10" y="1" width="4" height="4" fill="#c9d0d8"/><rect x="11" y="0" width="2" height="3" fill="#0d0a10"/><rect x="1" y="9" width="3" height="3" fill="#0d0a10"/><rect x="2" y="8" width="3" height="3" fill="#0d0a10"/><rect x="3" y="7" width="3" height="3" fill="#0d0a10"/><rect x="4" y="6" width="3" height="3" fill="#0d0a10"/><rect x="5" y="5" width="3" height="3" fill="#0d0a10"/><rect x="6" y="4" width="3" height="3" fill="#0d0a10"/><rect x="7" y="3" width="3" height="3" fill="#0d0a10"/><rect x="8" y="2" width="3" height="3" fill="#0d0a10"/><rect x="2" y="10" width="1" height="1" fill="#e9eef3"/><rect x="1" y="10" width="1" height="1" fill="#9aa3ad"/><rect x="3" y="9" width="1" height="1" fill="#e9eef3"/><rect x="2" y="9" width="1" height="1" fill="#9aa3ad"/><rect x="4" y="8" width="1" height="1" fill="#e9eef3"/><rect x="3" y="8" width="1" height="1" fill="#9aa3ad"/><rect x="5" y="7" width="1" height="1" fill="#e9eef3"/><rect x="4" y="7" width="1" height="1" fill="#9aa3ad"/><rect x="6" y="6" width="1" height="1" fill="#e9eef3"/><rect x="5" y="6" width="1" height="1" fill="#9aa3ad"/><rect x="7" y="5" width="1" height="1" fill="#e9eef3"/><rect x="6" y="5" width="1" height="1" fill="#9aa3ad"/><rect x="8" y="4" width="1" height="1" fill="#e9eef3"/><rect x="7" y="4" width="1" height="1" fill="#9aa3ad"/><rect x="9" y="3" width="1" height="1" fill="#e9eef3"/><rect x="8" y="3" width="1" height="1" fill="#9aa3ad"/><rect x="1" y="10" width="2" height="2" fill="#ff9a3d"/></svg><b>WERKSTATT</b><span id="wsGeld" class="wsgeld">500 €</span></div><div class="wsbody" id="wsBody"></div></aside>
   <div id="fade" class="fade"></div>
   <div id="rmenu" class="rmenu" hidden><div class="rbox"><h2>RENNSTRECKE</h2><button class="rbtn" id="rmFree"><b>FREIE FAHRT</b><span>Runden drehen und Zeiten jagen</span></button><button class="rbtn race" id="rmRace"><b>RENNEN GEGEN BOT</b><span>1 gegen 1 über 400 m mit Startampel – erst bei Grün losfahren!</span></button><div class="rdiff" id="rmDiff" role="group" aria-label="Schwierigkeit"><button data-d="0">LEICHT</button><button data-d="1" class="on">MITTEL</button><button data-d="2">SCHWER</button></div><button class="rcancel" id="rmCancel">Abbrechen</button></div></div>
   <div id="startmenu" class="smenu" hidden role="dialog" aria-modal="true" aria-labelledby="smTitle"><div class="smbox">
     <h2 id="smTitle">HAUPTMENÜ</h2>
     <nav class="smnav" aria-label="Hauptmenü">
       <button class="smb main" id="smGarage">GARAGE</button>
+      <button class="smb" id="smWs">WERKSTATT</button>
       <button class="smb soon" id="smParts">TEILESTORE <em>BALD</em></button>
       <button class="smb" id="smRace">RENNEN</button>
       <button class="smb soon" id="smShop">SHOP <em>BALD</em></button>
@@ -910,7 +952,7 @@ function renderSide() {
 const VIEWNAMES = ['LINKS', 'VORNE', 'RECHTS', 'HINTEN'];
 let CARVIEW = 0, TURN = null, viewLabelT = 0;
 const flipC = mk(W, H);
-function viewOf() { return MODE === 'track' || MODELS[S.model].custom ? 0 : CARVIEW; }
+function viewOf() { return MODE === 'track' || MODE === 'ws' || MODELS[S.model].custom ? 0 : CARVIEW; }
 function rotateView(dir) { if (MODE !== 'garage' || TURN || MODELS[S.model].custom) return; TURN = { t: 0, to: (CARVIEW + dir + 4) % 4, swapped: false }; viewLabelT = 2.5; }
 function ptextMirror(g, str, x, y, s, col) { // spiegelverkehrt zeichnen, damit es nach dem Spiegeln lesbar ist
   g.fillStyle = col; const w = ptw(str, s); let k = 0; x = Math.round(x); y = Math.round(y);
@@ -1347,6 +1389,7 @@ function drawDyno() {
 }
 function draw(tm) {
   if (MODE === 'track') { drawTrack(tm); return; }
+  if (MODE === 'ws') { drawWerkstatt(tm); return; }
   const G = GEO;
   ctx.drawImage(bg, 0, 0);
   if (!G || MODELS[S.model].pending) { ctx.drawImage(vig, 0, 0); drawHUD(); return; }
@@ -1384,7 +1427,7 @@ function frame(now) {
   if (att) { drawAttract(now, dt); requestAnimationFrame(frame); return; }
   updateEngine(dt); raceHold(); updateAudio();
   if ((dirty || wheelV > 0) && !MODELS[S.model].pending) { renderCar(); dirty = false; }
-  const px = updateTrack(dt); raceStep(dt); updateParticles(dt, px); draw(now);
+  const px = updateTrack(dt); updateWerkstatt(dt); raceStep(dt); updateParticles(dt, px); draw(now);
   requestAnimationFrame(frame);
 }
 
@@ -1529,7 +1572,7 @@ function initUI() {
   const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range';
   const keyCls = (id, on) => { const el = $(id); if (el) el.classList.toggle('down', on); };
   window.addEventListener('keydown', e => {
-    if (typing(e)) return;
+    if (typing(e) || MODE === 'ws') return;
     if (e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
     if (e.code === 'Space' || e.code === 'KeyW') { ensureOn(); gasHeld = true; keyCls('#pedGas', true); }
@@ -1643,7 +1686,10 @@ function setMode(m) {
   if (m === MODE) return;
   const f = $('#fade'); f.classList.add('on');
   setTimeout(() => {
+    if (MODE === 'ws') wsLeave();
     MODE = m; DRV.v = 0; DRV.runT = -1; PARTS.length = 0; wheelV = 0;
+    if (m === 'ws') wsEnter();
+    $('#game').classList.toggle('on-ws', m === 'ws'); $('#btnWs span').textContent = m === 'ws' ? 'GARAGE' : 'WERKSTATT';
     if (m === 'track') { Object.assign(TRK, { scroll: 0, dist: -40, lap: 0, lapStart: 0, last: null, showT: 0, top: 0, acc: 0, t: 0 }); if (!TRK.tiles || TRK.tilesW !== W) buildTrack(); }
     $('#game').classList.toggle('on-track', m === 'track'); openMenu(false);
     $('#btnTrack span').textContent = m === 'track' ? 'GARAGE' : 'RENNEN';
@@ -1761,6 +1807,208 @@ function drawSpeedFx(tm, roadTop, roadBot, kerbs) {
   const R = rng(Math.floor(TRK.scroll / 5)); ctx.fillStyle = `rgba(30,32,36,${(blur * .45).toFixed(2)})`;
   for (let i = 0; i < Math.round(blur * 22); i++) ctx.fillRect(R() * W | 0, roadTop + (R() * (roadBot - roadTop) | 0), 20 + (R() * 60 * blur | 0), 1);
 }
+// ================= MODUS WERKSTATT: Kundenautos reparieren, Geld verdienen =================
+// Eigener Speicherstand: localStorage 'ptg-werkstatt-v1' (Konto, Aufträge, laufender Auftrag).
+// Während der Werkstatt ist S das Kundenauto; das eigene Auto liegt in WS.saved und kommt beim Verlassen zurück.
+const WSKEY = 'ptg-werkstatt-v1';
+const WSPARTS = {
+  bremse_v: { name: 'Bremsbeläge vorne', teile: 85, lohn: 70, sag: 'beim Bremsen quietscht es vorne ganz fürchterlich' },
+  bremse_h: { name: 'Bremsbeläge hinten', teile: 70, lohn: 60, sag: 'hinten schleift beim Bremsen irgendwas' },
+  reifen_v: { name: 'Reifen vorne', teile: 140, lohn: 40, sag: 'der Vorderreifen ist komplett abgefahren' },
+  reifen_h: { name: 'Reifen hinten', teile: 140, lohn: 40, sag: 'hinten verliert ein Reifen ständig Luft' },
+  daempfer_v: { name: 'Stoßdämpfer vorne', teile: 190, lohn: 120, sag: 'vorne poltert es über jede Bodenwelle' },
+  daempfer_h: { name: 'Stoßdämpfer hinten', teile: 170, lohn: 110, sag: 'das Heck schaukelt nach jeder Kurve nach' },
+  auspuff: { name: 'Endtopf', teile: 160, lohn: 60, sag: 'hinten dröhnt er wie ein Traktor' },
+  scheinwerfer: { name: 'Scheinwerfer', teile: 120, lohn: 40, sag: 'ein Scheinwerfer bleibt dunkel' },
+  ruecklicht: { name: 'Rückleuchte', teile: 60, lohn: 30, sag: 'hinten geht ein Licht nicht mehr' },
+  batterie: { name: 'Batterie', teile: 110, lohn: 25, sag: 'morgens springt er kaum noch an' },
+  kerzen: { name: 'Zündkerzen', teile: 40, lohn: 50, sag: 'der Motor ruckelt und stottert' },
+  riemen: { name: 'Keilriemen', teile: 35, lohn: 60, sag: 'beim Starten quietscht es unter der Haube' },
+  oel: { name: 'Öl und Ölfilter', teile: 55, lohn: 35, sag: 'die Öllampe leuchtet' },
+  kuehler: { name: 'Kühler', teile: 180, lohn: 90, sag: 'die Temperaturanzeige geht in den roten Bereich' },
+  kupplung: { name: 'Kupplung', teile: 260, lohn: 220, sag: 'die Kupplung rutscht beim Gasgeben durch' },
+  spiegel: { name: 'Außenspiegel', teile: 75, lohn: 20, sag: 'der Außenspiegel hängt nur noch am Kabel' }
+};
+const WSKUNDEN = ['Frau Krüger', 'Herr Schulz', 'Oma Erika', 'Kevin aus der Nachbarschaft', 'Frau Dr. Lehmann', 'Herr Petersen', 'Jule vom Bäcker', 'Herr Yilmaz', 'Familie Brandt', 'Pizzadienst Rocco', 'Herr Kowalski', 'Frau Nguyen', 'Taxi-Uwe', 'Fahrschule Lenz'];
+const WSINTRO = ['Hallo, ', 'Moin! ', 'Guten Tag, ', 'Hilfe, ', 'Servus, ', 'Na, '];
+const WS = { geld: 500, jobs: 0, job: null, offers: [], saved: null, sel: null, rep: null, phase: 'empty', t: 0, dx: 0, lift: 0, done: null };
+const LIFTH = 12;
+function wsLoad() { try { const j = JSON.parse(localStorage.getItem(WSKEY) || 'null'); if (j) { WS.geld = typeof j.geld === 'number' ? j.geld : 500; WS.jobs = j.jobs || 0; WS.job = j.job && MODELS[j.job.car.model] ? j.job : null; } } catch (e) { } }
+function wsSave() { try { localStorage.setItem(WSKEY, JSON.stringify({ geld: WS.geld, jobs: WS.jobs, job: WS.job })); } catch (e) { } }
+const wsModels = () => Object.keys(MODELS).filter(k => !MODELS[k].custom && !MODELS[k].pending);
+function wsOffer(nr) {
+  const model = pick(wsModels()), M = MODELS[model];
+  const car = Object.assign(defaults(model), { farbe: pick(PAINTS)[0], felge: pick(['stahl', 'stahl', 'speiche5', 'multi', 'aero']), felgenfarbe: pick(['silber', 'schwarz', 'gun']) });
+  const n = Math.min(3, 1 + (WS.jobs >= 2 && Math.random() < .6 ? 1 : 0) + (WS.jobs >= 5 && Math.random() < .5 ? 1 : 0));
+  const pool = Object.keys(WSPARTS).filter(id => !(id === 'spiegel' && !M.mirror)), ids = [];
+  while (ids.length < n) { const id = pick(pool); if (!ids.includes(id) && !ids.some(o => o.slice(0, 5) === id.slice(0, 5) && o.slice(-2) === id.slice(-2))) ids.push(id); }
+  const sags = ids.map(id => WSPARTS[id].sag);
+  const text = pick(WSINTRO) + (sags.length > 1 ? sags.slice(0, -1).join(', ') + ' und ' + sags[sags.length - 1] : sags[0]) + '.';
+  const teile = ids.reduce((s, id) => s + WSPARTS[id].teile, 0), lohn = ids.reduce((s, id) => s + WSPARTS[id].lohn, 0);
+  return { nr, kunde: pick(WSKUNDEN), car, defects: ids.map(id => ({ id, ok: false })), text, teile, lohn };
+}
+function wsOffers() { WS.offers = [0, 1, 2].map(i => wsOffer(WS.jobs + 1 + i)); }
+function wsEnter() {
+  ENG.on = false; gasHeld = false; brakeHeld = false; nosHeld = false; $('#btnStart').classList.remove('on');
+  WS.saved = S; WS.sel = null; WS.rep = null; WS.done = null;
+  if (WS.job) { S = WS.job.car; WS.phase = 'work'; WS.dx = 0; WS.lift = LIFTH; } else { WS.phase = 'empty'; if (!WS.offers.length) wsOffers(); }
+  dirty = true; wsRender();
+}
+function wsLeave() { if (WS.saved) S = WS.saved; WS.saved = null; WS.rep = null; if (WS.phase === 'out' || WS.phase === 'down') { WS.job = null; WS.offers = []; } wsSave(); dirty = true; }
+function wsAccept(i) {
+  const o = WS.offers[i]; if (!o || WS.job) return;
+  WS.job = o; WS.offers = []; S = o.car; WS.phase = 'in'; WS.t = 0; WS.dx = -W; WS.lift = 0; WS.sel = null; WS.done = null;
+  dirty = true; wsSave(); wsRender();
+  if (AC) { burst(180, 'lowpass', .6, .25); }
+}
+function wsGeld(delta) {
+  WS.geld += delta; const el = $('#wsGeld'); if (!el) return;
+  el.textContent = fmtEur(WS.geld); el.classList.remove('minus', 'plus'); void el.offsetWidth; el.classList.add(delta < 0 ? 'minus' : 'plus');
+}
+function wsRepair() {
+  const job = WS.job; if (!job || WS.rep || WS.phase !== 'work') return;
+  const d = job.defects.find(x => x.id === WS.sel); if (!d || d.ok) return;
+  const P = WSPARTS[d.id]; if (WS.geld < P.teile) { toast('Nicht genug Geld für das Ersatzteil (' + fmtEur(P.teile) + ').'); return; }
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  wsGeld(-P.teile); WS.rep = { id: d.id, t: 0, dur: 1.1 + P.lohn / 90, tick: 0 }; wsSave(); wsRender();
+}
+function wsFinish() {
+  const job = WS.job; if (!job || WS.phase !== 'work' || job.defects.some(d => !d.ok)) return;
+  const tip = Math.round((job.teile + job.lohn) * (.03 + Math.random() * .12) / 5) * 5, pay = job.teile + job.lohn + tip;
+  WS.done = { pay, tip, gewinn: job.lohn + tip, kunde: job.kunde };
+  wsGeld(pay); WS.jobs++; WS.phase = 'down'; WS.t = 0; WS.sel = null; wsSave(); wsRender();
+  if (AC) burst(4000, 'bandpass', .12, .35, 4);
+}
+function wsRect(id) {
+  const G = GEO; if (!G) return null; const M = G.M, ox = G.ox, s = G.sill, ar = G.archR, acy = s - M.dy;
+  const circ = (x, y, r) => ({ x: x - r - 1, y: y - r - 1, w: 2 * r + 2, h: 2 * r + 2 });
+  switch (id) {
+    case 'reifen_v': return circ(ox + M.fw, G.wcy, G.tireR);
+    case 'reifen_h': return circ(ox + M.rw, G.wcy, G.tireR);
+    case 'bremse_v': return circ(ox + M.fw, G.wcy, Math.max(4, G.rimR - 1));
+    case 'bremse_h': return circ(ox + M.rw, G.wcy, Math.max(4, G.rimR - 1));
+    case 'daempfer_v': return { x: ox + M.fw - 5, y: acy - ar - 8, w: 10, h: 10 };
+    case 'daempfer_h': return { x: ox + M.rw - 5, y: acy - ar - 8, w: 10, h: 10 };
+    case 'auspuff': return { x: ox + M.exh[0] - 14, y: s + M.exh[1] - 4, w: 19, h: 8 };
+    case 'scheinwerfer': return { x: ox + M.head[0] - 2, y: s + M.head[1] - 2, w: M.head[2] + 4, h: M.head[3] + 4 };
+    case 'ruecklicht': return { x: ox + M.tail[0] - 2, y: s + M.tail[1] - 2, w: M.tail[2] + 4, h: M.tail[3] + 4 };
+    case 'kuehler': return { x: ox + M.L - 10, y: s - 19, w: 11, h: 12 };
+    case 'kupplung': return { x: ox + Math.round((M.rw + M.fw) / 2) + 8, y: s - 7, w: 26, h: 8 };
+    case 'spiegel': return M.mirror ? { x: ox + M.mirror[0] - 5, y: s + M.mirror[1] - 6, w: 10, h: 8 } : null;
+    default: {
+      const n = ['batterie', 'kerzen', 'riemen', 'oel'].indexOf(id); if (n < 0 || !M.hood) return null;
+      const h = M.hood, x0 = ox + h[0][0] + 2, x1 = ox + h[h.length - 1][0] - 4, w = Math.max(7, Math.floor((x1 - x0) / 4));
+      return { x: x0 + n * w, y: s + Math.round(Math.min(...h.map(p => p[1]))) + 3 + (n % 2) * 2, w: w - 1, h: 9 };
+    }
+  }
+}
+function updateWerkstatt(dt) {
+  if (MODE !== 'ws') return;
+  WS.t += dt;
+  const ease = x => 1 - Math.pow(1 - Math.min(1, x), 3);
+  if (WS.phase === 'in') { const k = ease(WS.t / 1.8); const nx = -W * (1 - k); wheelA += (nx - WS.dx) / Math.max(1, GEO ? GEO.tireR : 15); WS.dx = nx; dirty = true; if (WS.t >= 1.8) { WS.dx = 0; WS.phase = 'lift'; WS.t = 0; } }
+  else if (WS.phase === 'lift') { WS.lift = LIFTH * ease(WS.t / .9); if (WS.t >= .9) { WS.lift = LIFTH; WS.phase = 'work'; WS.t = 0; const d = WS.job.defects.find(x => !x.ok); WS.sel = d ? d.id : null; wsRender(); } }
+  else if (WS.phase === 'down') { WS.lift = LIFTH * (1 - ease(WS.t / .8)); if (WS.t >= .8) { WS.lift = 0; WS.phase = 'out'; WS.t = 0; } }
+  else if (WS.phase === 'out') { const k = Math.min(1, WS.t / 1.6), nx = W * k * k; wheelA += (nx - WS.dx) / Math.max(1, GEO ? GEO.tireR : 15); WS.dx = nx; dirty = true; if (WS.t >= 1.6) { WS.job = null; WS.phase = 'empty'; wsOffers(); wsSave(); wsRender(); } }
+  if (WS.rep) {
+    const r = WS.rep; r.t += dt; r.tick -= dt;
+    const rc = wsRect(r.id);
+    if (r.tick <= 0) { r.tick = .11; if (AC) burst(2600 + Math.random() * 1500, 'bandpass', .03, .25, 3); if (rc) for (let i = 0; i < 3; i++) spawn('fire', rc.x + rc.w / 2, rc.y - WS.lift + rc.h / 2, (Math.random() - .5) * 70, -20 - Math.random() * 40, .12 + Math.random() * .12, 1 + Math.random()); }
+    const bar = $('#wsBar'); if (bar) bar.style.width = Math.min(100, r.t / r.dur * 100) + '%';
+    if (r.t >= r.dur) {
+      const d = WS.job.defects.find(x => x.id === r.id); if (d) { d.ok = true; d.fx = 1.2; }
+      WS.rep = null; if (AC) burst(900, 'bandpass', .08, .4, 2);
+      const nx = WS.job.defects.find(x => !x.ok); WS.sel = nx ? nx.id : null; wsSave(); wsRender();
+    }
+  }
+  for (const d of (WS.job ? WS.job.defects : [])) if (d.fx > 0) d.fx -= dt;
+}
+function drawLift(ly) {
+  const cx = W >> 1, G = GEO, half = G ? Math.round(G.M.L / 2) + 18 : 140;
+  for (const px of [cx - half - 8, cx + half]) {
+    ctx.fillStyle = '#0d0a10'; ctx.fillRect(px - 1, 118, 10, GY - 116);
+    ctx.fillStyle = '#e2ad2b'; ctx.fillRect(px, 119, 8, GY - 118); ctx.fillStyle = '#f5cf62'; ctx.fillRect(px, 119, 2, GY - 118);
+    ctx.fillStyle = '#1c1b1f'; for (let y = 124; y < GY - 4; y += 12) ctx.fillRect(px + 2, y, 4, 5);
+    ctx.fillStyle = '#5d636b'; ctx.fillRect(px - 3, GY - 2, 14, 4);
+  }
+  if (G) { const y = G.sill - ly + 1; ctx.fillStyle = '#0d0a10'; ctx.fillRect(cx - half, y, 2 * half, 5); ctx.fillStyle = '#7d858f'; ctx.fillRect(cx - half, y + 1, 2 * half, 3); ctx.fillStyle = '#aab2bc'; ctx.fillRect(cx - half, y + 1, 2 * half, 1); }
+}
+function drawWerkstatt(tm) {
+  ctx.drawImage(bg, 0, 0);
+  const G = GEO, ok = WS.job && G && !MODELS[S.model].pending && GEO.M === MODELS[S.model];
+  const off = Math.round(WS.dx), ly = Math.round(WS.lift);
+  if (ok) { ctx.globalAlpha = .5; pxEllipse(ctx, W / 2 + off, GY, G.M.L / 2 + 8, 3, '#0a080c'); ctx.globalAlpha = 1; }
+  if (WS.phase !== 'in' && WS.phase !== 'out') drawLift(ly); else drawLift(0);
+  if (ok) {
+    ctx.drawImage(car, off, -ly);
+    if (WS.phase === 'work' || WS.phase === 'lift') for (const d of WS.job.defects) {
+      const r = wsRect(d.id); if (!r) continue; const x = r.x + off, y = r.y - ly;
+      if (!d.ok) {
+        const on = Math.floor(tm / 280) % 2;
+        ctx.fillStyle = on ? 'rgba(255,30,60,.5)' : 'rgba(255,30,60,.28)'; ctx.fillRect(x, y, r.w, r.h);
+        ctx.fillStyle = '#ff2d48'; ctx.fillRect(x - 1, y - 1, r.w + 2, 1); ctx.fillRect(x - 1, y + r.h, r.w + 2, 1); ctx.fillRect(x - 1, y, 1, r.h); ctx.fillRect(x + r.w, y, 1, r.h);
+        const mx = x + (r.w >> 1) - 2, my = y - 11 - (on ? 1 : 0);
+        ctx.fillStyle = '#0d0a10'; ctx.fillRect(mx - 1, my - 1, 7, 10); ctx.fillStyle = '#ff2d48'; ctx.fillRect(mx, my, 5, 8); ctx.fillStyle = '#fff'; ctx.fillRect(mx + 2, my + 1, 1, 4); ctx.fillRect(mx + 2, my + 6, 1, 1);
+      } else if (d.fx > 0) {
+        ctx.globalAlpha = Math.min(1, d.fx); ctx.fillStyle = '#4fd66a';
+        ctx.fillRect(x - 1, y - 1, r.w + 2, 1); ctx.fillRect(x - 1, y + r.h, r.w + 2, 1); ctx.fillRect(x - 1, y, 1, r.h); ctx.fillRect(x + r.w, y, 1, r.h); ctx.globalAlpha = 1;
+      }
+      if (WS.sel === d.id && !d.ok) { ctx.fillStyle = '#ffcc3d'; ctx.fillRect(x - 3, y - 3, r.w + 6, 2); ctx.fillRect(x - 3, y + r.h + 1, r.w + 6, 2); ctx.fillRect(x - 3, y - 1, 2, r.h + 2); ctx.fillRect(x + r.w + 1, y - 1, 2, r.h + 2); }
+    }
+    drawParticles();
+  }
+  ctx.drawImage(vig, 0, 0);
+  if (!WS.job) { const s = 'FREIER STELLPLATZ', w = ptw(s, 2) + 16; ctx.fillStyle = 'rgba(10,8,14,.8)'; ctx.fillRect((W - w) >> 1, 150, w, 20); ptext(ctx, s, ((W - w) >> 1) + 8, 155, 2, '#ff9a3d'); }
+}
+function wsTap(e) {
+  if (MODE !== 'ws' || !WS.job || WS.phase !== 'work') return;
+  const r = cv.getBoundingClientRect(), sc = Math.min(r.width / W, r.height / H), x0 = r.left + (r.width - W * sc) / 2, y0 = r.top + (r.height - H * sc) / 2;
+  const px = (e.clientX - x0) / sc, py = (e.clientY - y0) / sc + WS.lift;
+  let best = null, ba = 1e9;
+  for (const d of WS.job.defects) { const q = wsRect(d.id); if (!q) continue; if (px >= q.x - 4 && px <= q.x + q.w + 4 && py >= q.y - 4 && py <= q.y + q.h + 4) { const a = q.w * q.h; if (a < ba) { ba = a; best = d; } } }
+  if (best) { WS.sel = best.id; wsRender(); }
+}
+function wsRender() {
+  const el = $('#wsBody'); if (!el) return; $('#wsGeld').textContent = fmtEur(WS.geld);
+  const carName = c => MODELS[c.model].name + ', ' + ((PAINTS.find(p => p[0] === c.farbe) || [, 'Sonderfarbe'])[1]);
+  let h = '';
+  if (WS.done && (WS.phase === 'down' || WS.phase === 'out')) {
+    const d = WS.done;
+    h = `<div class="wst">AUFTRAG ERLEDIGT</div><div class="wsq">Super, vielen Dank! Hier, stimmt so.</div>
+      <div class="wsbill"><div class="wsrow"><span>Rechnung</span><b>${fmtEur(d.pay - d.tip)}</b></div><div class="wsrow"><span>Trinkgeld</span><b>${fmtEur(d.tip)}</b></div><div class="wsrow tot"><span>Dein Gewinn</span><b>${fmtEur(d.gewinn)}</b></div></div>
+      <p class="wsnote">${esc(d.kunde)} fährt vom Hof. Der nächste Kunde wartet schon …</p>`;
+  } else if (!WS.job) {
+    h = `<div class="wst">AUFTRAGSBUCH · ${WS.jobs} ERLEDIGT</div>` + WS.offers.map((o, i) => `<div class="wsjob"><div class="wsrow"><b>${esc(o.kunde)}</b><span class="wslohn">bis ${fmtEur(o.lohn)} Lohn</span></div><div class="k">Auto: <span class="car">${carName(o.car)}</span></div><div class="wsq">„${esc(o.text)}“</div><button class="wsbtn" data-wsacc="${i}">ANNEHMEN</button></div>`).join('');
+  } else {
+    const j = WS.job, sel = j.defects.find(d => d.id === WS.sel), P = sel && WSPARTS[sel.id];
+    h = `<div class="wst">AUFTRAG #${j.nr} · ${esc(j.kunde)}</div><div class="k" style="color:var(--dim)">${carName(j.car)}</div><div class="wsq">„${esc(j.text)}“</div>`;
+    if (WS.phase === 'in' || WS.phase === 'lift') h += `<p class="wsnote">Das Auto fährt auf die Hebebühne …</p>`;
+    else {
+      if (sel && !sel.ok) h += `<div class="wssel"><b>${P.name.toUpperCase()}</b><div class="wsrow"><span>Ersatzteil</span><span>${fmtEur(P.teile)}</span></div><div class="wsrow"><span>Arbeitslohn</span><span>${fmtEur(P.lohn)}</span></div>${WS.rep ? `<div class="wsbar"><i id="wsBar" style="width:0%"></i></div><p class="wsnote">Wird repariert …</p>` : `<button class="wsbtn rep" data-wsrep="1" ${WS.geld < P.teile ? 'disabled' : ''}>REPARIEREN</button>`}</div>`;
+      else if (j.defects.some(d => !d.ok)) h += `<p class="wsnote">Tippe auf ein rot markiertes Teil am Auto oder in der Liste.</p>`;
+      h += `<div class="wst">DEFEKTE TEILE</div><div class="wsparts">` + j.defects.map(d => `<button class="wspart ${d.ok ? 'ok' : ''} ${WS.sel === d.id ? 'sel' : ''}" data-wspart="${d.id}"><i></i><span>${WSPARTS[d.id].name}</span><em>${d.ok ? 'OK' : fmtEur(WSPARTS[d.id].teile)}</em></button>`).join('') + `</div>`;
+      const all = j.defects.every(d => d.ok);
+      h += `<div class="wsbill"><div class="wsrow"><span>Ersatzteile</span><b>${fmtEur(j.teile)}</b></div><div class="wsrow"><span>Arbeitslohn</span><b>${fmtEur(j.lohn)}</b></div><div class="wsrow tot"><span>Rechnung</span><b>${fmtEur(j.teile + j.lohn)}</b></div></div>
+        <button class="wsbtn" data-wsfin="1" ${all && !WS.rep ? '' : 'disabled'}>${all ? 'AUFTRAG ABSCHLIESSEN' : 'ERST ALLES REPARIEREN'}</button>`;
+    }
+  }
+  const key = (WS.job ? WS.job.nr : 'b') + WS.phase + (WS.done ? 'd' : '');
+  el.innerHTML = h; if (key !== wsRender.k) { el.scrollTop = 0; wsRender.k = key; }
+}
+function wsButton() { setMode(MODE === 'ws' ? 'garage' : 'ws'); }
+function initWerkstatt() {
+  wsLoad();
+  $('#btnWs').addEventListener('click', wsButton);
+  $('#wsBody').addEventListener('click', e => {
+    const a = e.target.closest('[data-wsacc]'); if (a) return wsAccept(+a.dataset.wsacc);
+    const p = e.target.closest('[data-wspart]'); if (p) { WS.sel = p.dataset.wspart; return wsRender(); }
+    if (e.target.closest('[data-wsrep]')) return wsRepair();
+    if (e.target.closest('[data-wsfin]')) return wsFinish();
+  });
+  cv.addEventListener('click', wsTap);
+  const smWs = $('#smWs'); if (smWs) smWs.addEventListener('click', () => { $('#startmenu').hidden = true; setMode('ws'); });
+}
+
 // ================= STARTBILD: Rennstrecke mit vorbeifahrenden Tuning-Autos (Startbildschirm + Hauptmenü) =================
 const ATR = { cam: 0, sprites: null, cars: [], next: 0 };
 function buildAttractSprites() {
@@ -2188,7 +2436,7 @@ if (typeof innerWidth === 'number') setWorld(); else { drawBackground(); drawVig
 loadCustoms();
 load(); STATS = calc();
 renderTabs(); renderOpts(); renderStats();
-if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); requestAnimationFrame(frame); }
+if (typeof window !== 'undefined' && window.__TEST__) { if (!MODELS[S.model].pending) renderCar(); } else { initUI(); initEditor(); initWerkstatt(); requestAnimationFrame(frame); }
 // Installierbare App: Service Worker (nicht bei file://)
 if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
