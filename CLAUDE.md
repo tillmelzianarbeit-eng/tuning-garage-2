@@ -20,7 +20,7 @@ Dieses Projekt wird von **zwei Leuten** entwickelt, jeweils mit eigenem Claude. 
 | Farb- und Pixel-Helfer | `hex2rgb`, `shade`, `mix`, Zeichenfunktionen |
 | `MODELS` | Basisautos: `pikko` (Kleinwagen '93), `varo` (Limousine '01), `kombi`. Umriss, Scheiben, Türen, Lichter usw. als Koordinaten |
 | `ENGINES`, `AUFL`, `SOFT`, `EXH`, `NITRO`, … | Werte der Tuningteile |
-| `CATS` | Menüstruktur des Werkzeugkastens (Auto, Motor, Auspuff, Getriebe, Fahrwerk, Felgen, Karosserie, Optik) mit Teilen und Preisen |
+| `CATS` | Menüstruktur von Inventar und Teilestore (Auto, Motor, Auspuff, Getriebe, Fahrwerk, Felgen, Karosserie, Optik) mit Teilen und Preisen |
 | `defaults()` / `S` | Aktueller Tuningzustand des Autos |
 | `calc()` | Berechnet PS, Gewicht, Vmax, 0–100, Handling, Style, Rechnung und Titel |
 | Editor (`#ed`) | Mehrstufiger Editor für eigene Autos (Foto-Import, läuft nur lokal im Browser) |
@@ -32,6 +32,17 @@ Weitere Dateien: `impressum.html`, `datenschutz.html` (teilen sich `legal.css`),
 - `manifest.webmanifest` (Name, Querformat, Icons) und `icons/` (192, 512, maskable, Apple-Touch-Icon) machen das Spiel am Handy über „Zum Startbildschirm“ installierbar.
 - `sw.js` ist der Service Worker: **Netz zuerst**, Cache nur offline. Updates kommen also ohne Versionssprung an.
 - **Neue Datei, die offline gebraucht wird** (z. B. eine weitere `.html` oder Schrift): in `FILES` in `sw.js` eintragen und `CACHE` hochzählen (`ptg-v1` → `ptg-v2`).
+
+### Teilestore und Inventar (in `index.html`, Abschnitt „TEILESTORE & INVENTAR“)
+
+**Alles kostet Geld.** Bezahlt wird vom Werkstatt-Konto (`WS.geld`), Geld verdient man im Werkstatt-Modus.
+
+- **Teilestore** (`#store`): erreichbar über das Hauptmenü (`#smParts`) und den Knopf STORE im Inventar. Tabs wie im Werkzeugkasten, jedes Teil mit Preis und KAUFEN.
+- **Inventar** (früher „Werkzeugkasten“/TUNING, `#menu`): zeigt nur Teile, die man besitzt, plus Serienteile. Hier wird eingebaut.
+- Gekaufte Teile passen an **jedes** eigene Auto (einmal kaufen, überall verbauen). Speicherstand: `localStorage` `ptg-inv-v1` (Liste von `schlüssel:wert`, z. B. `motor:v8`).
+- Preise: `itemPrice(key, id)`. Normale Teile nehmen den Preis aus `CATS`; Sonderfälle (Autos `CARPRICE`, Felgengrößen `zollPrice`, Lackfarben, Felgenfarben, Neon, Startnummern-Set) stehen dort direkt. Preis 0 = immer im Besitz.
+- Alte Spielstände: Beim ersten Start mit Inventar wandert alles, was schon verbaut ist, automatisch ins Inventar (`invLoad()` → `invGrant()`).
+- **Neue Tuningteile** brauchen nur ihren Preis in `CATS`, dann tauchen sie automatisch im Store auf.
 
 ### Werkstatt-Modus (in `index.html`, Abschnitt „MODUS WERKSTATT“)
 
@@ -81,5 +92,6 @@ Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich b
 - Kommen neue Dienste dazu (Analytics, Online-Speicher, Bestenliste, externe Bibliotheken), muss `datenschutz.html` angepasst werden
 - Weitere Basisautos (Vorbilder: alte Autos wie Twingo 1, Passat 3BG)
 - Foto-Import weiter verbessern
-- Werkstatt: verdientes Geld mit dem Tuning verbinden (Teile im Werkzeugkasten vom Konto bezahlen), Diagnose-Schritt, Zeitdruck/Bewertungen
+- Werkstatt: Diagnose-Schritt, Zeitdruck/Bewertungen
+- SHOP und OPTIONS im Hauptmenü sind noch Platzhalter
 - …
