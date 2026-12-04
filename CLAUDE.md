@@ -35,7 +35,7 @@ Weitere Dateien: `impressum.html`, `datenschutz.html` (teilen sich `legal.css`),
 
 ### Teilestore und Inventar (in `index.html`, Abschnitt „TEILESTORE & INVENTAR“)
 
-**Alles kostet Geld.** Bezahlt wird vom Werkstatt-Konto (`WS.geld`), Geld verdient man im Werkstatt-Modus.
+**Alles kostet Geld.** Bezahlt wird vom gemeinsamen Konto (`WS.geld`, gespeichert in `ptg-werkstatt-v1`). Geld verdient man im Werkstatt-Modus und bei Drift-Rennen.
 
 - **Teilestore** (`#store`): erreichbar über das Hauptmenü (`#smParts`) und den Knopf STORE im Inventar. Tabs wie im Werkzeugkasten, jedes Teil mit Preis und KAUFEN.
 - **Inventar** (früher „Werkzeugkasten“/TUNING, `#menu`): zeigt nur Teile, die man besitzt, plus Serienteile. Hier wird eingebaut.
@@ -61,7 +61,8 @@ Eigener Spielmodus in eigener Datei (Ausnahme von „eine Datei“, damit sich b
 
 - Draufsicht statt Seitenansicht, eigene Physik (Driftwinkel, Combo ×5, Wandkuss), Cockpit unten (Gang, Drehzahl, Tacho, Pedale, Schaltwippen), Schalter oder Automatik.
 - Drei Stationen: **Parkhaus** (4 Ebenen, Freier Modus + Rennen gegen Bots), **Bergstraße** (endlos, Serpentinen, Abgrund, Leitplanken, Steigung), **Stadt** (Ampeln, Verkehr, Freier Modus + **Police Chase**).
-- Eigenes Drift-Tuning (Motor, Fahrwerk, Lenkwinkel, Lackierung) und eigener Speicherstand: `localStorage` `querstehen-v1` (Garage nutzt `ptg-build-v1`, nichts überschneidet sich).
+- Eigenes Drift-Tuning (Motor, Fahrwerk, Lenkwinkel, Lackierung) und eigener Speicherstand: `localStorage` `querstehen-v1` (Garage nutzt `ptg-build-v1`).
+- **Konto ist gemeinsam mit der Garage:** `S.money` in `drift.html` ist ein Getter/Setter auf `geld` in `ptg-werkstatt-v1`. Drift-Gewinne landen also im Teilestore-Konto und Drift-Tuning wird von dort bezahlt. Alte Drift-Guthaben wurden einmalig übertragen (Merker `S.konto`). `index.html` liest das Konto nach der Rückkehr aus dem Browser-Cache neu ein (`pageshow`).
 - **Gleicher Look wie die Garage:** Farben (`#120f17`, `#1d1824`, Linien `#3a3148`, Gelb `#ffcc3d`, Türkis `#36e0d0`), Überschriften und Knöpfe in „Press Start 2P“, Fließtext in VT323, eckige Kästen mit harten Schatten. Die Overrides stehen gesammelt am Ende des `<style>` („Pixel-Look wie im Hauptspiel“). Das Cockpit `#dcv` ist ein 280 × 80-Pixel-Canvas mit derselben 3×5-Schrift wie die Garage (`PF`, `ptx`, `pgauge`).
 - Schriften lokal aus `fonts/`, keine externen Anfragen. Handy hochkant → Spiel dreht sich selbst ins Querformat.
 - Ausführliches Spielkonzept: Claude-Projekt „auto drift spiel“ (`spielkonzept.md`).

@@ -2114,6 +2114,9 @@ function buy(key, id) {
   toast(invName(key, id) + ' gekauft. Liegt jetzt in deinem Inventar.');
   renderStore(); updGeld();
 }
+// Konto ist gemeinsam mit dem Drift-Modus (drift.html schreibt in 'ptg-werkstatt-v1'):
+// kommt man per Zurück-Taste aus dem Cache zurück, Kontostand neu einlesen.
+addEventListener('pageshow', e => { if (!e.persisted) return; try { const j = JSON.parse(localStorage.getItem(WSKEY) || 'null'); if (j && typeof j.geld === 'number') { WS.geld = j.geld; updGeld(); const el = $('#wsGeld'); if (el) el.textContent = fmtEur(WS.geld); } } catch (x) { } });
 function updGeld() { for (const id of ['#stGeld', '#invGeld']) { const el = $(id); if (el) el.textContent = fmtEur(konto()); } }
 function sItem(key, id, name, info, chip) {
   const p = itemPrice(key, id), own = owns(key, id);
@@ -2135,7 +2138,7 @@ function renderStore() {
   if (!tabs.find(c => c.id === stTab)) stTab = tabs[0].id;
   $('#stTabs').innerHTML = tabs.map(c => `<button class="tab ${c.id === stTab ? 'on' : ''}" data-st="${c.id}">${c.short}</button>`).join('');
   const cat = CATS.find(c => c.id === stTab); document.documentElement.style.setProperty('--paint', S.farbe);
-  $('#stBody').innerHTML = cat.groups.map(storeGroup).join('') + `<p class="note">Gekaufte Teile passen an jedes deiner Autos und liegen danach im INVENTAR. Geld verdienst du in der WERKSTATT.</p>`;
+  $('#stBody').innerHTML = cat.groups.map(storeGroup).join('') + `<p class="note">Gekaufte Teile passen an jedes deiner Autos und liegen danach im INVENTAR. Geld verdienst du in der WERKSTATT und bei Drift-Rennen.</p>`;
   updGeld();
 }
 function openStore(o) {
